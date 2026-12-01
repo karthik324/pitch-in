@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitch In – Organizer home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F7FF; display: flex; flex-direction: column; color: #0B1F4D; font-family: Inter, system-ui, sans-serif">
+
+  <header style="padding: 44px 20px 12px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #4A5B82">Good evening, Karthik</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; color: {{brand}}">Pitch In</span>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+    <a href="Create.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; background: {{brand}}; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; text-decoration: none">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      New game
+    </a>
+    <button aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #D6E2FB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; position: relative">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1F4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span style="position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 4px; background: #C2410C; border: 2px solid #FFFFFF"></span>
+    </button>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 0 20px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+
+    <section aria-label="Next game" style="background: {{brand}}; border-radius: 20px; padding: 20px; color: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #DCE7FF">Next game</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">Sun · 7:00 AM</span>
+          <span style="font-size: 14px; color: #DCE7FF">[Turf name] · 7-a-side</span>
+        </div>
+        <span style="background: #FFFFFF; color: {{brand}}; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px">₹200 each</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px">
+          <span>12 of 14 slots filled</span>
+          <span style="color: #DCE7FF">2 backups</span>
+        </div>
+        <div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,0.25); overflow: hidden">
+          <div style="width: 86%; height: 8px; background: #FFFFFF; border-radius: 4px"></div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <button style="height: 48px; border-radius: 14px; border: none; background: #FFFFFF; color: {{brand}}; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+          Share link
+        </button>
+        <a href="Teams.dc.html" style="height: 48px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.6); color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+          Make teams
+        </a>
+      </div>
+    </section>
+
+    <a href="Game.dc.html" aria-label="Payments for Sunday's game" style="text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #D6E2FB; border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 14px">
+      <div style="width: 44px; height: 44px; border-radius: 12px; background: #E6EEFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{brand}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; justify-content: space-between">
+          <span style="font-size: 15px; font-weight: 600">Payments</span>
+          <span style="font-size: 13px; font-weight: 600; color: #C2410C">4 unpaid</span>
+        </div>
+        <div style="height: 6px; border-radius: 3px; background: #E6EEFF; overflow: hidden">
+          <div style="width: 67%; height: 6px; background: {{brand}}"></div>
+        </div>
+        <span style="font-size: 12px; color: #4A5B82">₹1,600 of ₹2,400 collected</span>
+      </div>
+    </a>
+
+    <div style="background: #FFF4EC; border: 1px solid #F8D2B5; border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 14px; font-weight: 600; color: #7C2D12">Rahul dropped out · Arjun is in</span>
+        <span style="font-size: 13px; color: #7C2D12">First backup swapped in automatically.</span>
+        <button style="align-self: flex-start; margin-top: 4px; min-height: 36px; padding: 0 14px; border-radius: 10px; border: none; background: #C2410C; color: #FFFFFF; font-size: 13px; font-weight: 600">Notify Arjun</button>
+      </div>
+    </div>
+
+    <section aria-label="Past games" style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 600; color: #4A5B82; text-transform: uppercase; letter-spacing: 0.8px">Past games</span>
+      <div style="background: #FFFFFF; border: 1px solid #D6E2FB; border-radius: 16px; display: flex; flex-direction: column">
+        <div style="padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E6EEFF">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600">Sun 23 Nov</span>
+            <span style="font-size: 12px; color: #4A5B82">Blue 5 – 4 White</span>
+          </div>
+          <span style="font-size: 12px; font-weight: 600; color: {{brand}}; background: #E6EEFF; padding: 4px 10px; border-radius: 999px">Settled</span>
+        </div>
+        <div style="padding: 14px 16px; display: flex; justify-content: space-between; align-items: center">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600">Sun 16 Nov</span>
+            <span style="font-size: 12px; color: #4A5B82">Blue 3 – 3 White</span>
+          </div>
+          <span style="font-size: 12px; font-weight: 600; color: #C2410C; background: #FFF4EC; padding: 4px 10px; border-radius: 999px">1 unpaid</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Main" style="height: 76px; background: #FFFFFF; border-top: 1px solid #D6E2FB; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 8px">
+    <a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {{brand}}; text-decoration: none; font-size: 12px; font-weight: 600">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 7 4 3-1.5 5h-5L8 10z"/></svg>
+      Games
+    </a>
+    <a href="Players.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #4A5B82; text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Players
+    </a>
+    <a href="Group.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #4A5B82; text-decoration: none; font-size: 12px; font-weight: 500">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+      Group
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"brand":{"editor":"color","default":"#1D4ED8","options":["#1D4ED8","#1E40AF","#2563EB","#0B3B8C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { brand: this.props.brand ?? '#1D4ED8' };
+  }
+}
+</script>
+</body>
+</html>

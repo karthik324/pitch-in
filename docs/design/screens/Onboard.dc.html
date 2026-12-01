@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitch In – Set up your group</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+button,input{font-family:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column; color: #0B1F4D; font-family: Inter, system-ui, sans-serif">
+
+  <header style="padding: 56px 24px 8px; display: flex; flex-direction: column; gap: 14px">
+    <div role="progressbar" aria-label="Setup progress" aria-valuenow="2" aria-valuemin="1" aria-valuemax="2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+      <span style="height: 4px; border-radius: 2px; background: {{brand}}"></span>
+      <span style="height: 4px; border-radius: 2px; background: {{brand}}"></span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">One last thing</h1>
+      <p style="margin: 0; font-size: 15px; color: #4A5B82; line-height: 1.45">You're a player too, so we'll add you to your group's player list.</p>
+    </div>
+  </header>
+
+  <form style="flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #F3F7FF; border-radius: 14px">
+      <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: {{brand}}; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center">K</span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 600">Signed in with Google</span>
+        <span style="font-size: 12px; color: #4A5B82">karthik…@gmail.com</span>
+      </div>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{brand}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="oname" style="font-size: 13px; font-weight: 600">Your name</label>
+      <input id="oname" type="text" value="Karthik" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #C9D8F8; padding: 0 14px; font-size: 15px; color: #0B1F4D">
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="ophone" style="font-size: 13px; font-weight: 600">Phone number</label>
+      <input id="ophone" type="tel" placeholder="+91 98xxx xxxxx" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #C9D8F8; padding: 0 14px; font-size: 15px; color: #0B1F4D">
+      <span style="font-size: 12px; color: #4A5B82">Links you to your player profile, the same way players join.</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="ogroup" style="font-size: 13px; font-weight: 600">Name your group</label>
+      <input id="ogroup" type="text" placeholder="e.g. Sunday Ballers" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #C9D8F8; padding: 0 14px; font-size: 15px; color: #0B1F4D">
+      <span style="font-size: 12px; color: #4A5B82">You can set the usual turf, time and cost later in Group.</span>
+    </div>
+  </form>
+
+  <div style="padding: 12px 24px 36px">
+    <a href="Main.dc.html" style="height: 54px; border-radius: 16px; background: {{brand}}; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Let's play</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"brand":{"editor":"color","default":"#1D4ED8","options":["#1D4ED8","#1E40AF","#2563EB","#0B3B8C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { brand: this.props.brand ?? '#1D4ED8' };
+  }
+}
+</script>
+</body>
+</html>

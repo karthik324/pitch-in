@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitch In – Game details</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F7FF; display: flex; flex-direction: column; color: #0B1F4D; font-family: Inter, system-ui, sans-serif">
+
+  <header style="padding: 44px 20px 12px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-bottom: 1px solid #D6E2FB">
+    <a href="Main.dc.html" aria-label="Back to games" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #0B1F4D">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">Sun · 7:00 AM</span>
+      <span style="font-size: 13px; color: #4A5B82">[Turf name] · ₹2,800 · ₹200 each</span>
+    </div>
+  </header>
+
+  <div role="tablist" aria-label="Game sections" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 12px 20px; background: #FFFFFF">
+    <button role="tab" aria-selected="true" style="height: 40px; border-radius: 12px; border: none; background: {{brand}}; color: #FFFFFF; font-size: 14px; font-weight: 600">Players</button>
+    <button role="tab" aria-selected="false" style="height: 40px; border-radius: 12px; border: 1px solid #D6E2FB; background: #FFFFFF; color: #0B1F4D; font-size: 14px; font-weight: 500">Payments</button>
+    <a href="Teams.dc.html" role="tab" aria-selected="false" style="height: 40px; box-sizing: border-box; border-radius: 12px; border: 1px solid #D6E2FB; background: #FFFFFF; color: #0B1F4D; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; text-decoration: none">Teams</a>
+  </div>
+
+  <main style="flex: 1; padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span style="font-size: 13px; font-weight: 600; color: #4A5B82; text-transform: uppercase; letter-spacing: 0.8px">Confirmed · 12/14</span>
+      <span style="font-size: 13px; color: #4A5B82">8 paid</span>
+    </div>
+
+    <ul style="list-style: none; margin: 0; padding: 0; background: #FFFFFF; border: 1px solid #D6E2FB; border-radius: 16px">
+      <sc-for list="{{confirmed}}" as="p" hint-placeholder-count="6">
+        <li style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #EEF3FF">
+          <span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 17px; background: #E6EEFF; color: {{brand}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{p.initial}}</span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 14px; font-weight: 600">{{p.name}}</span>
+            <span style="font-size: 12px; color: #4A5B82">{{p.pos}}</span>
+          </div>
+          <sc-if value="{{p.paid}}" hint-placeholder-val="{{true}}">
+            <span style="font-size: 12px; font-weight: 600; color: {{brand}}; background: #E6EEFF; padding: 4px 10px; border-radius: 999px">Paid</span>
+          </sc-if>
+          <sc-if value="{{p.claimed}}" hint-placeholder-val="{{false}}">
+            <button style="min-height: 32px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: {{brand}}; border: none; padding: 0 10px; border-radius: 999px">Confirm paid</button>
+          </sc-if>
+          <sc-if value="{{p.unpaid}}" hint-placeholder-val="{{false}}">
+            <span style="font-size: 12px; font-weight: 600; color: #C2410C; background: #FFF4EC; padding: 4px 10px; border-radius: 999px">Unpaid</span>
+          </sc-if>
+        </li>
+      </sc-for>
+      <li style="padding: 10px 14px; font-size: 13px; color: #4A5B82; text-align: center">+ 6 more confirmed</li>
+    </ul>
+
+    <span style="font-size: 13px; font-weight: 600; color: #4A5B82; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px">Backups</span>
+    <ul style="list-style: none; margin: 0; padding: 0; background: #FFFFFF; border: 1px dashed #A9C1F5; border-radius: 16px">
+      <li style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #EEF3FF">
+        <span style="width: 34px; height: 34px; border-radius: 17px; border: 1.5px solid {{brand}}; color: {{brand}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 14px; font-weight: 600">Nikhil</span>
+          <span style="font-size: 12px; color: #4A5B82">MID · next in line</span>
+        </div>
+        <button style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #D6E2FB; background: #FFFFFF; color: {{brand}}; font-size: 13px; font-weight: 600">Swap in</button>
+      </li>
+      <li style="display: flex; align-items: center; gap: 12px; padding: 10px 14px">
+        <span style="width: 34px; height: 34px; border-radius: 17px; border: 1.5px solid #A9C1F5; color: #4A5B82; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 14px; font-weight: 600">Faiz</span>
+          <span style="font-size: 12px; color: #4A5B82">DEF</span>
+        </div>
+        <button style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #D6E2FB; background: #FFFFFF; color: {{brand}}; font-size: 13px; font-weight: 600">Swap in</button>
+      </li>
+    </ul>
+
+    <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #FFF4EC; border: 1px solid #F8D2B5; border-radius: 14px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span style="font-size: 13px; color: #7C2D12"><strong>Rahul</strong> · late dropout (8 h before kickoff) · replaced</span>
+    </div>
+  </main>
+
+  <div style="padding: 12px 20px 28px; background: #FFFFFF; border-top: 1px solid #D6E2FB; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <button style="height: 50px; border-radius: 14px; border: 1.5px solid {{brand}}; background: #FFFFFF; color: {{brand}}; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copy reminder
+    </button>
+    <a href="Teams.dc.html" style="height: 50px; border-radius: 14px; background: {{brand}}; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">Make teams</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"brand":{"editor":"color","default":"#1D4ED8","options":["#1D4ED8","#1E40AF","#2563EB","#0B3B8C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ppl = [
+      ['Karthik', 'MID · Organizer', 'paid'],
+      ['Arjun', 'FWD · from backups', 'unpaid'],
+      ['Vishnu', 'GK', 'paid'],
+      ['Sanjay', 'DEF', 'claimed'],
+      ['Aditya', 'FWD', 'unpaid'],
+      ['Joel', 'GK', 'paid'],
+    ];
+    return {
+      brand: this.props.brand ?? '#1D4ED8',
+      confirmed: ppl.map(([name, pos, s]) => ({
+        name, pos, initial: name[0],
+        paid: s === 'paid', claimed: s === 'claimed', unpaid: s === 'unpaid',
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>
