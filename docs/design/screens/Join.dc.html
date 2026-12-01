@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitch In – Join game</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+button,input{font-family:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column; color: #0B1F4D; font-family: Inter, system-ui, sans-serif">
+
+  <div style="background: {{brand}}; padding: 40px 20px 72px; color: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">Pitch In</span>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 14px; color: #DCE7FF">Karthik invited you to play</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">Sun · 7:00 AM</span>
+      <span style="font-size: 14px; color: #DCE7FF">[Turf name] · 7-a-side</span>
+    </div>
+  </div>
+
+  <main style="flex: 1; margin-top: -52px; padding: 0 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="background: #FFFFFF; border: 1px solid #D6E2FB; border-radius: 18px; padding: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; box-shadow: 0 6px 20px rgba(11,31,77,0.08)">
+      <div style="display: flex; flex-direction: column; gap: 2px; align-items: center">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: {{brand}}">₹200</span>
+        <span style="font-size: 12px; color: #4A5B82">your share</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px; align-items: center; border-left: 1px solid #E6EEFF; border-right: 1px solid #E6EEFF">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: {{brand}}">2</span>
+        <span style="font-size: 12px; color: #4A5B82">slots left</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px; align-items: center">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: {{brand}}">2</span>
+        <span style="font-size: 12px; color: #4A5B82">backups</span>
+      </div>
+    </div>
+
+    <form style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="name" style="font-size: 13px; font-weight: 600">Your name</label>
+        <input id="name" type="text" value="Rohan" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #C9D8F8; padding: 0 14px; font-size: 15px; color: #0B1F4D">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="phone" style="font-size: 13px; font-weight: 600">Phone number</label>
+        <input id="phone" type="tel" placeholder="+91 98xxx xxxxx" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #C9D8F8; padding: 0 14px; font-size: 15px; color: #0B1F4D">
+        <span style="font-size: 12px; color: #4A5B82">Only the organizer sees this.</span>
+      </div>
+
+      <fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <legend style="font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 8px">Your position</legend>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{positions}}" as="pos" hint-placeholder-count="4">
+            <sc-if value="{{pos.on}}" hint-placeholder-val="{{false}}">
+              <button type="button" aria-pressed="true" onClick="{{pos.pick}}" style="height: 46px; border-radius: 12px; border: 1.5px solid {{brand}}; background: {{brand}}; color: #FFFFFF; font-size: 14px; font-weight: 700">{{pos.label}}</button>
+            </sc-if>
+            <sc-if value="{{pos.off}}" hint-placeholder-val="{{true}}">
+              <button type="button" aria-pressed="false" onClick="{{pos.pick}}" style="height: 46px; border-radius: 12px; border: 1.5px solid #C9D8F8; background: #FFFFFF; color: #0B1F4D; font-size: 14px; font-weight: 600">{{pos.label}}</button>
+            </sc-if>
+          </sc-for>
+        </div>
+      </fieldset>
+    </form>
+
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+      <button type="button" style="height: 54px; border-radius: 16px; border: none; background: {{brand}}; color: #FFFFFF; font-size: 17px; font-weight: 700">I'm in</button>
+      <button type="button" style="height: 48px; border-radius: 14px; border: 1.5px solid #C9D8F8; background: #FFFFFF; color: {{brand}}; font-size: 15px; font-weight: 600">I've paid ₹200</button>
+      <span style="font-size: 12px; color: #4A5B82; text-align: center">No app needed · you'll be remembered on this device</span>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"brand":{"editor":"color","default":"#1D4ED8","options":["#1D4ED8","#1E40AF","#2563EB","#0B3B8C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 'FWD' }; }
+  renderVals() {
+    return {
+      brand: this.props.brand ?? '#1D4ED8',
+      positions: ['GK', 'DEF', 'MID', 'FWD'].map((label) => ({
+        label,
+        on: this.state.picked === label,
+        off: this.state.picked !== label,
+        pick: () => this.setState({ picked: label }),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

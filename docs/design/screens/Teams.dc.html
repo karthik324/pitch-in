@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitch In – Balanced teams</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F7FF; display: flex; flex-direction: column; color: #0B1F4D; font-family: Inter, system-ui, sans-serif">
+
+  <header style="padding: 44px 20px 12px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-bottom: 1px solid #D6E2FB">
+    <a href="Game.dc.html" aria-label="Back to game" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #0B1F4D">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">Balanced teams</span>
+      <span style="font-size: 13px; color: #4A5B82">14 players · ratings visible only to you</span>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+
+    <section aria-label="Balance" style="background: #FFFFFF; border: 1px solid #D6E2FB; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 14px; font-weight: 600">Skill balance</span>
+        <span style="font-size: 12px; font-weight: 600; color: {{brand}}; background: #E6EEFF; padding: 4px 10px; border-radius: 999px">Very even</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: {{brand}}; width: 36px">43.5</span>
+        <div style="flex: 1; height: 10px; border-radius: 5px; background: #E6EEFF; display: flex; overflow: hidden">
+          <div style="width: 50.3%; background: {{brand}}"></div>
+          <div style="width: 2px; background: #FFFFFF"></div>
+          <div style="flex: 1; background: #C9D8F8"></div>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: #4A5B82; width: 36px; text-align: right">43.0</span>
+      </div>
+      <span style="font-size: 12px; color: #4A5B82">Positions matched: 1 GK · 2 DEF · 2 MID · 2 FWD each</span>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <section aria-label="Team Blue" style="background: {{brand}}; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #FFFFFF; padding: 2px 4px 6px">Team Blue</span>
+        <sc-for list="{{blue}}" as="p" hint-placeholder-count="7">
+          <div style="background: rgba(255,255,255,0.14); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 13px; font-weight: 600; color: #FFFFFF">{{p.name}}</span>
+            <span style="font-size: 11px; font-weight: 700; color: #DCE7FF">{{p.pos}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section aria-label="Team White" style="background: #FFFFFF; border: 1.5px solid #C9D8F8; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #0B1F4D; padding: 2px 4px 6px">Team White</span>
+        <sc-for list="{{white}}" as="p" hint-placeholder-count="7">
+          <div style="background: #F3F7FF; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 13px; font-weight: 600">{{p.name}}</span>
+            <span style="font-size: 11px; font-weight: 700; color: #4A5B82">{{p.pos}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <p style="margin: 0; font-size: 12px; color: #4A5B82; text-align: center">Tap two players to swap them by hand</p>
+  </main>
+
+  <div style="padding: 12px 20px 28px; background: #FFFFFF; border-top: 1px solid #D6E2FB; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <button style="height: 50px; border-radius: 14px; border: 1.5px solid {{brand}}; background: #FFFFFF; color: {{brand}}; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      Reshuffle
+    </button>
+    <a href="Lineup.dc.html" style="height: 50px; border-radius: 14px; background: {{brand}}; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+      Share lineup
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"brand":{"editor":"color","default":"#1D4ED8","options":["#1D4ED8","#1E40AF","#2563EB","#0B3B8C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mk = (rows) => rows.map(([name, pos]) => ({ name, pos }));
+    return {
+      brand: this.props.brand ?? '#1D4ED8',
+      blue: mk([['Vishnu','GK'],['Sanjay','DEF'],['Ashwin','DEF'],['Karthik','MID'],['Abhinav','MID'],['Arjun','FWD'],['Rohan','FWD']]),
+      white: mk([['Joel','GK'],['Akhil','DEF'],['Manu','DEF'],['Deepak','MID'],['Kiran','MID'],['Aditya','FWD'],['Sreejith','FWD']]),
+    };
+  }
+}
+</script>
+</body>
+</html>

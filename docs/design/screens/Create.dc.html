@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitch In – New game</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+button,input{font-family:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3F7FF; display: flex; flex-direction: column; color: #0B1F4D; font-family: Inter, system-ui, sans-serif">
+
+  <header style="padding: 44px 20px 12px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-bottom: 1px solid #D6E2FB">
+    <a href="Main.dc.html" aria-label="Cancel and go back" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #0B1F4D">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </a>
+    <span style="flex: 1; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">New game</span>
+  </header>
+
+  <form style="flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="turf" style="font-size: 13px; font-weight: 600">Turf</label>
+      <input id="turf" type="text" placeholder="Where are you playing?" value="[Turf name]" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #C9D8F8; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #0B1F4D">
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="date" style="font-size: 13px; font-weight: 600">Date</label>
+        <input id="date" type="text" value="Sun, 7 Dec" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #C9D8F8; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #0B1F4D">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="time" style="font-size: 13px; font-weight: 600">Kickoff</label>
+        <input id="time" type="text" value="7:00 AM" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #C9D8F8; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #0B1F4D">
+      </div>
+    </div>
+
+    <fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+      <legend style="font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 8px">Format</legend>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{formats}}" as="f" hint-placeholder-count="4">
+          <sc-if value="{{f.on}}" hint-placeholder-val="{{false}}">
+            <button type="button" aria-pressed="true" onClick="{{f.pick}}" style="height: 56px; border-radius: 12px; border: 1.5px solid {{brand}}; background: {{brand}}; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">{{f.label}}</span>
+              <span style="font-size: 11px; color: #DCE7FF">{{f.slotsText}}</span>
+            </button>
+          </sc-if>
+          <sc-if value="{{f.off}}" hint-placeholder-val="{{true}}">
+            <button type="button" aria-pressed="false" onClick="{{f.pick}}" style="height: 56px; border-radius: 12px; border: 1.5px solid #C9D8F8; background: #FFFFFF; color: #0B1F4D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">{{f.label}}</span>
+              <span style="font-size: 11px; color: #4A5B82">{{f.slotsText}}</span>
+            </button>
+          </sc-if>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #4A5B82">Slots are always even. Extra joiners go on the backup list.</span>
+    </fieldset>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="cost" style="font-size: 13px; font-weight: 600">Total booking cost</label>
+      <div style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #C9D8F8; background: #FFFFFF; display: flex; align-items: center; padding: 0 14px; gap: 6px">
+        <span aria-hidden="true" style="font-size: 15px; color: #4A5B82">₹</span>
+        <input id="cost" type="text" inputmode="numeric" value="2,800" style="flex: 1; border: none; outline: none; font-size: 15px; color: #0B1F4D; background: transparent; min-width: 0">
+      </div>
+      <span style="font-size: 12px; color: #4A5B82">What you paid on Playo for the slot.</span>
+    </div>
+
+    <section aria-label="Summary" style="background: #FFFFFF; border: 1px solid #D6E2FB; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 14px; color: #4A5B82">Each player pays</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: {{brand}}">₹{{share}}</span>
+      </div>
+      <span style="font-size: 12px; color: #4A5B82">₹2,800 ÷ {{slots}} slots. Fixed: a dropout pays unless someone takes their slot.</span>
+    </section>
+  </form>
+
+  <div style="padding: 12px 20px 28px; background: #FFFFFF; border-top: 1px solid #D6E2FB">
+    <a href="Main.dc.html" style="height: 54px; border-radius: 16px; background: {{brand}}; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Create &amp; copy join link
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"brand":{"editor":"color","default":"#1D4ED8","options":["#1D4ED8","#1E40AF","#2563EB","#0B3B8C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { slots: 14 }; }
+  renderVals() {
+    const cost = 2800;
+    const slots = this.state.slots;
+    return {
+      brand: this.props.brand ?? '#1D4ED8',
+      slots,
+      share: Math.ceil(cost / slots).toLocaleString('en-IN'),
+      formats: [[5, '5v5'], [6, '6v6'], [7, '7v7'], [8, '8v8']].map(([n, label]) => ({
+        label,
+        slotsText: (n * 2) + ' slots',
+        on: slots === n * 2,
+        off: slots !== n * 2,
+        pick: () => this.setState({ slots: n * 2 }),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>
