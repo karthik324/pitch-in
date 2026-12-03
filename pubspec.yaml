@@ -71,6 +71,7 @@ flutter:
   # Inter + Space Grotesk, bundled so google_fonts never fetches at runtime.
   assets:
     - assets/fonts/
+    - assets/images/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

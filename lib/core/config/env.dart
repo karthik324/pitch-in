@@ -6,6 +6,13 @@ abstract final class Env {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
+  /// The **Web** OAuth client ID from Google Cloud. Google sign-in on Android
+  /// uses it as `serverClientId`, so the ID token it returns is one Supabase
+  /// accepts. See docs/SETUP.md.
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+  );
+
   static void assertConfigured() {
     if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
       throw StateError(

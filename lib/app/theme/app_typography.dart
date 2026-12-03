@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 /// | Role                   | Style            | Spec                  |
 /// |------------------------|------------------|-----------------------|
 /// | Hero (sign in)         | displayMedium    | Space Grotesk 44/700  |
+/// | Hero intro             | [lead]           | Inter 17              |
 /// | Big numbers            | displaySmall     | Space Grotesk 28/700  |
 /// | Screen title           | headlineMedium   | Space Grotesk 26/700  |
 /// | Game title             | headlineSmall    | Space Grotesk 22/700  |
@@ -33,12 +34,19 @@ abstract final class AppTypography {
   }) => GoogleFonts.spaceGrotesk(
     fontSize: size,
     fontWeight: weight,
-    letterSpacing: letterSpacing,
+    letterSpacing: letterSpacing ?? 0,
     height: height,
   );
 
   static TextStyle _body(double size, FontWeight weight, {double? height}) =>
-      GoogleFonts.inter(fontSize: size, fontWeight: weight, height: height);
+      // letterSpacing must be explicit: Material 3 otherwise fills in its own
+      // defaults (0.1–0.5), making text noticeably wider than the designs.
+      GoogleFonts.inter(
+        fontSize: size,
+        fontWeight: weight,
+        height: height,
+        letterSpacing: 0,
+      );
 
   static TextTheme textTheme({required Color ink, required Color muted}) {
     final theme = TextTheme(
@@ -46,13 +54,13 @@ abstract final class AppTypography {
       displayMedium: _heading(
         44,
         FontWeight.w700,
-        letterSpacing: -1,
-        height: 1.05,
+        letterSpacing: -1.5,
+        height: 1,
       ),
       displaySmall: _heading(28, FontWeight.w700, letterSpacing: -0.5),
       headlineLarge: _heading(32, FontWeight.w700, letterSpacing: -0.5),
       headlineMedium: _heading(26, FontWeight.w700, letterSpacing: -0.5),
-      headlineSmall: _heading(22, FontWeight.w700, letterSpacing: -0.3),
+      headlineSmall: _heading(22, FontWeight.w700),
       titleLarge: _heading(20, FontWeight.w600),
       titleMedium: _body(15, FontWeight.w600),
       titleSmall: _body(14, FontWeight.w600),
@@ -67,6 +75,14 @@ abstract final class AppTypography {
         .apply(bodyColor: ink, displayColor: ink)
         .copyWith(bodySmall: theme.bodySmall!.copyWith(color: muted));
   }
+
+  /// Intro paragraph on blue hero screens (sign in): Inter 17, 1.45 line
+  /// height. Colour it with `onBrandMuted`.
+  static TextStyle get lead => GoogleFonts.inter(
+    fontSize: 17,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+  );
 
   /// "PAST GAMES"-style section label. Colour it with `inkMuted`.
   static TextStyle get sectionLabel => GoogleFonts.inter(

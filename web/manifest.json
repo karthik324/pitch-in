@@ -1,6 +1,6 @@
 {
-    "name": "pitch_in",
-    "short_name": "pitch_in",
+    "name": "Pitch In",
+    "short_name": "Pitch In",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

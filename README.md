@@ -4,11 +4,12 @@ Pickup football organizer. The person who books the turf uses the Flutter app; p
 
 - Product plan: [docs/PLAN.md](docs/PLAN.md)
 - Design guide: [docs/DESIGN.md](docs/DESIGN.md)
+- Google sign-in setup: [docs/SETUP.md](docs/SETUP.md)
 
 ## Run
 
 ```sh
-cp env.example.json env.json   # add your Supabase URL + anon key
+cp env.example.json env.json   # Supabase URL + anon key, Google web client ID
 flutter pub get
 flutter run --dart-define-from-file=env.json
 ```
