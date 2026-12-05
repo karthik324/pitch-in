@@ -46,6 +46,7 @@ docs/
   - A dropout pays unless someone takes their slot.
   - Dropping out within 12 hours of kickoff is flagged as a late dropout. In this version it doesn't change payments.
 - **Privacy:** skill ratings and phone numbers are visible **only to group admins**. Enforce it with **Row Level Security** in Supabase, not just in the UI. Every table has RLS enabled.
+- **Grants:** this Supabase project does **not** auto-grant new tables to the API roles. Every migration that creates a table must also `grant` the needed operations to `authenticated` (and `all` to `service_role`); `anon` gets none. Without it, queries fail with `42501 permission denied` before RLS runs.
 - **Never** put the Supabase `service_role` key in the app. Only the anon key, loaded from a non-committed env file.
 - No WhatsApp Business API. Messages are generated as text and shared via the share sheet / clipboard / `wa.me` links.
 - No in-app payments or UPI in this version. Payment tracking only.
