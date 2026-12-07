@@ -1,6 +1,8 @@
 /// Route paths. Use these instead of string literals.
 abstract final class Routes {
   // Organizer auth
+  /// Session restore / group check.
+  static const splash = '/';
   static const signIn = '/sign-in';
   static const setup = '/setup';
 

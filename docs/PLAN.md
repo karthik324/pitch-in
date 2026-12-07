@@ -270,3 +270,4 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 ## 13. Open questions
 
 - [ ] Register the domain (Karthik).
+- [ ] Write the **Terms** and **Privacy Policy** pages and link them from the sign-in screen (the text is there, unlinked; see `TODO(legal)` in `sign_in_page.dart`). Needed before the Play Store release, which requires a privacy policy URL.

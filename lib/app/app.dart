@@ -1,30 +1,66 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/domain/auth_repository.dart';
+import '../features/auth/domain/organizer_repository.dart';
+import '../features/auth/presentation/session/session_cubit.dart';
 import 'router/app_router.dart';
+import 'router/routes.dart';
 import 'theme/app_theme.dart';
 
 class PitchInApp extends StatefulWidget {
-  const PitchInApp({super.key, this.router});
+  const PitchInApp({
+    super.key,
+    required this.authRepository,
+    required this.organizerRepository,
+    this.initialLocation = Routes.splash,
+  });
+
+  final AuthRepository authRepository;
+  final OrganizerRepository organizerRepository;
 
   /// Injectable for tests.
-  final GoRouter? router;
+  final String initialLocation;
 
   @override
   State<PitchInApp> createState() => _PitchInAppState();
 }
 
 class _PitchInAppState extends State<PitchInApp> {
-  late final GoRouter _router = widget.router ?? createRouter();
+  late final SessionCubit _session = SessionCubit(
+    auth: widget.authRepository,
+    organizer: widget.organizerRepository,
+  );
+  late final GoRouter _router = createRouter(
+    session: _session,
+    initialLocation: widget.initialLocation,
+  );
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _session.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Pitch In',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      themeMode: ThemeMode.light,
-      routerConfig: _router,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(value: widget.authRepository),
+        RepositoryProvider.value(value: widget.organizerRepository),
+      ],
+      child: BlocProvider.value(
+        value: _session,
+        child: MaterialApp.router(
+          title: 'Pitch In',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          themeMode: ThemeMode.light,
+          routerConfig: _router,
+        ),
+      ),
     );
   }
 }
