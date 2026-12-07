@@ -4,9 +4,22 @@ abstract interface class AuthRepository {
   /// value first, then every change.
   Stream<String?> get userIdChanges;
 
+  /// The signed-in organizer's Google profile, or null when signed out.
+  OrganizerAccount? get currentUser;
+
   /// Google account picker → Supabase session.
   /// Throws [AuthFailure] (including `cancelled` when the user backs out).
   Future<void> signInWithGoogle();
 
   Future<void> signOut();
+}
+
+class OrganizerAccount {
+  const OrganizerAccount({required this.id, this.email, this.name});
+
+  final String id;
+  final String? email;
+
+  /// Full name from Google, used to pre-fill first-time setup.
+  final String? name;
 }
