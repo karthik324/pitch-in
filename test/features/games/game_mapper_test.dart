@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pitch_in/features/games/data/game_mapper.dart';
 import 'package:pitch_in/features/games/domain/game.dart';
+import 'package:pitch_in/features/games/domain/new_game.dart';
 
 void main() {
   final row = {
@@ -49,5 +50,25 @@ void main() {
       const GameResult(scoreA: 1, scoreB: 2),
     );
     expect(GameMapper.toPaise('171.43'), 17143);
+  });
+
+  test('maps group defaults; Sunday is 0 in the database', () {
+    final d = GameMapper.defaultsFromRow({
+      'default_turf': ' Kickers ',
+      'default_kickoff_day': 0,
+      'default_kickoff_time': '07:30:00',
+      'default_players_per_side': 7,
+      'default_cost': 2800,
+    });
+    expect(d.turf, 'Kickers');
+    expect(d.weekday, DateTime.sunday);
+    expect(d.kickoff, const Kickoff(7, 30));
+    expect(d.playersPerSide, 7);
+    expect(d.costRupees, 2800);
+    expect(GameMapper.defaultsFromRow({}).isEmpty, isTrue);
+    expect(
+      GameMapper.defaultsFromRow({'default_kickoff_day': 6}).weekday,
+      DateTime.saturday,
+    );
   });
 }

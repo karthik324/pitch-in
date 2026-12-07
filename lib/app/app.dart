@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/sharing/clipboard_service.dart';
 import '../core/sharing/share_service.dart';
 import '../features/auth/domain/auth_repository.dart';
 import '../features/auth/domain/organizer_repository.dart';
@@ -20,6 +21,7 @@ class PitchInApp extends StatefulWidget {
     required this.groupRepository,
     required this.gamesRepository,
     this.shareService = const SystemShareService(),
+    this.clipboardService = const SystemClipboardService(),
     this.initialLocation = Routes.splash,
   });
 
@@ -28,6 +30,7 @@ class PitchInApp extends StatefulWidget {
   final GroupRepository groupRepository;
   final GamesRepository gamesRepository;
   final ShareService shareService;
+  final ClipboardService clipboardService;
 
   /// Injectable for tests.
   final String initialLocation;
@@ -66,6 +69,9 @@ class _PitchInAppState extends State<PitchInApp> {
           value: widget.gamesRepository,
         ),
         RepositoryProvider<ShareService>.value(value: widget.shareService),
+        RepositoryProvider<ClipboardService>.value(
+          value: widget.clipboardService,
+        ),
       ],
       child: BlocProvider.value(
         value: _session,

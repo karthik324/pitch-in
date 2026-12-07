@@ -22,6 +22,10 @@ class LabeledTextField extends StatelessWidget {
     this.autofillHints,
     this.inputFormatters,
     this.enabled = true,
+    this.readOnly = false,
+    this.onTap,
+    this.prefixText,
+    this.suffixIcon,
   });
 
   final String label;
@@ -41,6 +45,14 @@ class LabeledTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final bool enabled;
 
+  /// For picker fields (date, time): not typed into, [onTap] opens a picker.
+  final bool readOnly;
+  final VoidCallback? onTap;
+
+  /// e.g. "₹ " before a cost.
+  final String? prefixText;
+  final Widget? suffixIcon;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -57,6 +69,10 @@ class LabeledTextField extends StatelessWidget {
             controller: controller,
             focusNode: focusNode,
             enabled: enabled,
+            readOnly: readOnly,
+            onTap: onTap,
+            showCursor: !readOnly,
+            enableInteractiveSelection: !readOnly,
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             keyboardType: keyboardType,
@@ -67,6 +83,21 @@ class LabeledTextField extends StatelessWidget {
             style: text.bodyLarge,
             decoration: InputDecoration(
               hintText: hint,
+              // A prefix icon (not prefixText) so it shows even when the
+              // field is empty and unfocused, as in the designs.
+              prefixIcon: prefixText == null
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(left: 14, right: 6),
+                      child: Text(
+                        prefixText!.trim(),
+                        style: text.bodyLarge!.copyWith(
+                          color: context.colors.inkMuted,
+                        ),
+                      ),
+                    ),
+              prefixIconConstraints: const BoxConstraints(),
+              suffixIcon: suffixIcon,
               // An empty error widget gives the red border; the message is
               // drawn below, flush with the label as in the designs
               // (Material would indent it to the text inside the field).

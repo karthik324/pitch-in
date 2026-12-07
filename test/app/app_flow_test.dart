@@ -19,6 +19,7 @@ void main() {
   late FakeOrganizerRepository organizer;
   late FakeGamesRepository gamesRepo;
   late FakeShareService share;
+  late FakeClipboardService clipboard;
 
   Future<FakeAuthRepository> pumpApp(
     WidgetTester tester, {
@@ -31,6 +32,7 @@ void main() {
     organizer = FakeOrganizerRepository(hasGroupResult: hasGroup);
     gamesRepo = FakeGamesRepository(games);
     share = FakeShareService();
+    clipboard = FakeClipboardService();
     await tester.pumpWidget(
       PitchInApp(
         authRepository: auth,
@@ -38,6 +40,7 @@ void main() {
         groupRepository: FakeGroupRepository(),
         gamesRepository: gamesRepo,
         shareService: share,
+        clipboardService: clipboard,
         initialLocation: initialLocation,
       ),
     );
@@ -257,7 +260,7 @@ void main() {
       await openHome(tester, []);
       await tester.tap(find.text('Create a game'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Create.dc.html'), findsOneWidget);
+      expect(find.text('Create & copy join link'), findsOneWidget);
     });
 
     testWidgets('next game shows slots, backups, share and payments', (
@@ -334,6 +337,130 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(find.text('2 of 14 slots filled'), findsOneWidget);
+    });
+  });
+
+  group('New game', () {
+    Finder field(String label) => find.descendant(
+      of: find.byWidgetPredicate(
+        (w) => w is LabeledTextField && w.label == label,
+      ),
+      matching: find.byType(EditableText),
+    );
+
+    Future<void> openNewGame(WidgetTester tester, List<Game> games) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester, userId: 'u1', games: games);
+      await tester.tap(find.text('New game'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create & copy join link'), findsOneWidget);
+    }
+
+    // A past Sunday game, so the form pre-fills a future Sunday kickoff.
+    final lastSunday = () {
+      var d = DateTime.now().subtract(const Duration(days: 1));
+      while (d.weekday != DateTime.sunday) {
+        d = d.subtract(const Duration(days: 1));
+      }
+      return DateTime(d.year, d.month, d.day, 7);
+    }();
+
+    testWidgets('pre-fills from the last game and creates a new one', (
+      tester,
+    ) async {
+      await openNewGame(tester, [
+        game(id: 'old', at: lastSunday, turf: 'Kickers', totalCost: 280000),
+      ]);
+      expect(
+        tester.widget<EditableText>(field('Turf')).controller.text,
+        'Kickers',
+      );
+      expect(
+        tester
+            .widget<EditableText>(field('Total booking cost'))
+            .controller
+            .text,
+        '2,800',
+      );
+      expect(find.text('₹200'), findsOneWidget);
+      expect(find.text('7:00 AM'), findsOneWidget);
+
+      // 8v8 → 16 slots → ₹175 each.
+      await tester.tap(find.text('8v8'));
+      await tester.pump();
+      expect(find.text('₹175'), findsOneWidget);
+
+      await tester.tap(find.text('Create & copy join link'));
+      await tester.pumpAndSettle();
+
+      expect(gamesRepo.created.single.slots, 16);
+      expect(gamesRepo.created.single.dateTime.weekday, DateTime.sunday);
+      // Back on the Games tab, which shows the new game.
+      expect(find.text('NEXT GAME'), findsOneWidget);
+      expect(find.text('Kickers · 8-a-side'), findsOneWidget);
+      // Tests have no JOIN_BASE_URL, so nothing to copy yet.
+      expect(find.textContaining('Game created'), findsOneWidget);
+    });
+
+    testWidgets('share updates as the cost is typed, rounded up', (
+      tester,
+    ) async {
+      await openNewGame(tester, []);
+      expect(find.text('₹–'), findsOneWidget);
+      await tester.tap(find.text('6v6')); // 12 slots
+      await tester.enterText(field('Total booking cost'), '2800');
+      await tester.pump();
+      expect(
+        tester
+            .widget<EditableText>(field('Total booking cost'))
+            .controller
+            .text,
+        '2,800',
+      );
+      expect(find.text('₹234'), findsOneWidget);
+      expect(find.textContaining('rounded up'), findsOneWidget);
+    });
+
+    testWidgets('a blank form shows what is missing', (tester) async {
+      await openNewGame(tester, []);
+      await tester.tap(find.text('Create & copy join link'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter the turf'), findsOneWidget);
+      expect(find.text('Pick a date'), findsWidgets);
+      expect(find.text('Enter what you paid'), findsOneWidget);
+      expect(gamesRepo.createIds, isEmpty);
+    });
+
+    testWidgets('closing with changes asks before discarding', (tester) async {
+      await openNewGame(tester, []);
+      await tester.enterText(field('Turf'), 'Kickers');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Cancel and go back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this game?'), findsOneWidget);
+
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create & copy join link'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Cancel and go back'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.text('No game coming up'), findsOneWidget);
+      expect(gamesRepo.createIds, isEmpty);
+    });
+
+    testWidgets('closing an untouched form leaves without asking', (
+      tester,
+    ) async {
+      await openNewGame(tester, []);
+      await tester.tap(find.byTooltip('Cancel and go back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this game?'), findsNothing);
+      expect(find.text('No game coming up'), findsOneWidget);
     });
   });
 

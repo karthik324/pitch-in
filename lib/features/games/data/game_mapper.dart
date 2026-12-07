@@ -1,4 +1,5 @@
 import '../domain/game.dart';
+import '../domain/new_game.dart';
 
 /// Postgres row → domain. Kept separate from the repository so it's
 /// unit-tested without a client.
@@ -17,6 +18,25 @@ abstract final class GameMapper {
         for (final p in parts.cast<Map<String, dynamic>>()) _participation(p),
       ],
       result: _result(row['results']),
+    );
+  }
+
+  /// groups.default_* → [GroupDefaults]. The database stores the weekday as
+  /// 0 = Sunday … 6 = Saturday; Dart uses 1 = Monday … 7 = Sunday.
+  static GroupDefaults defaultsFromRow(Map<String, dynamic> g) {
+    final day = (g['default_kickoff_day'] as num?)?.toInt();
+    final time = g['default_kickoff_time'] as String?; // "07:00:00"
+    final parts = time?.split(':');
+    final cost = g['default_cost'];
+    final turf = (g['default_turf'] as String?)?.trim();
+    return GroupDefaults(
+      turf: turf == null || turf.isEmpty ? null : turf,
+      weekday: day == null ? null : (day == 0 ? DateTime.sunday : day),
+      kickoff: parts == null || parts.length < 2
+          ? null
+          : Kickoff(int.parse(parts[0]), int.parse(parts[1])),
+      playersPerSide: (g['default_players_per_side'] as num?)?.toInt(),
+      costRupees: cost == null ? null : toPaise(cost) ~/ 100,
     );
   }
 
