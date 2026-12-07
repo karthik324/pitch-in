@@ -6,14 +6,34 @@ Participation part({
   ParticipationRole role = ParticipationRole.confirmed,
   ParticipationState state = ParticipationState.active,
   PaymentStatus pay = PaymentStatus.unpaid,
+  String? id,
+  String? name,
+  Position? position,
+  String? phone,
+  bool organizer = false,
+  int? backupOrder,
+  DateTime? droppedAt,
+  bool late = false,
+  String? replacedBy,
+  String? replacedByName,
 }) {
   _seq++;
   return Participation(
-    id: 'p$_seq',
-    playerId: 'pl$_seq',
+    id: id ?? 'p$_seq',
+    playerId: id == null ? 'pl$_seq' : 'pl-$id',
     role: role,
     state: state,
     paymentStatus: pay,
+    name: name,
+    position: position,
+    phone: phone,
+    isOrganizer: organizer,
+    joinedAt: DateTime(2026, 12, 1).add(Duration(minutes: _seq)),
+    backupOrder: backupOrder,
+    droppedAt: droppedAt,
+    lateDropout: late,
+    replacedBy: replacedBy,
+    replacedByName: replacedByName,
   );
 }
 

@@ -17,6 +17,7 @@ Blue and white, clean and sporty. The source designs are in `design/screens/` (H
 | `tint` | `#E6EEFF` | Avatars, "Paid" chips, progress track, info banners |
 | `border` | `#D6E2FB` | Card and divider borders |
 | `inputBorder` | `#C9D8F8` | Text fields, unselected chips |
+| `backupBorder` | `#A9C1F5` | Dashed border and number badges of the backup list |
 | `divider` | `#EEF3FF` | Row separators inside lists |
 | `warning` | `#C2410C` | Unpaid, late dropout, alert buttons |
 | `warningBg` | `#FFF4EC` | Alert / unpaid chip background |

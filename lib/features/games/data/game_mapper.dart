@@ -47,24 +47,54 @@ abstract final class GameMapper {
     _ => 0,
   };
 
-  static Participation _participation(Map<String, dynamic> p) => Participation(
-    id: p['id'] as String,
-    playerId: p['player_id'] as String,
-    role: p['role'] == 'backup'
-        ? ParticipationRole.backup
-        : ParticipationRole.confirmed,
-    state: switch (p['state']) {
-      'dropped' => ParticipationState.dropped,
-      'replaced' => ParticipationState.replaced,
-      _ => ParticipationState.active,
-    },
-    paymentStatus: switch (p['payment_status']) {
-      'claimed' => PaymentStatus.claimed,
-      'confirmed' => PaymentStatus.confirmed,
-      'not_owed' => PaymentStatus.notOwed,
-      _ => PaymentStatus.unpaid,
-    },
-  );
+  static Participation _participation(Map<String, dynamic> p) {
+    // Present only when the query embeds them (game details).
+    final player = p['player'] as Map<String, dynamic>?;
+    final replacement = p['replacement'] as Map<String, dynamic>?;
+    final position = p['position'] as String?;
+    DateTime? time(String key) {
+      final v = p[key] as String?;
+      return v == null ? null : DateTime.parse(v).toLocal();
+    }
+
+    return Participation(
+      id: p['id'] as String,
+      playerId: p['player_id'] as String,
+      role: p['role'] == 'backup'
+          ? ParticipationRole.backup
+          : ParticipationRole.confirmed,
+      state: switch (p['state']) {
+        'dropped' => ParticipationState.dropped,
+        'replaced' => ParticipationState.replaced,
+        _ => ParticipationState.active,
+      },
+      paymentStatus: paymentStatusFromDb(p['payment_status'] as String?),
+      name: player?['name'] as String?,
+      position: position == null ? null : Position.fromCode(position),
+      phone: player?['phone'] as String?,
+      isOrganizer: player?['user_id'] != null,
+      joinedAt: time('joined_at'),
+      backupOrder: (p['backup_order'] as num?)?.toInt(),
+      droppedAt: time('dropped_at'),
+      lateDropout: p['late_dropout'] as bool? ?? false,
+      replacedBy: p['replaced_by'] as String?,
+      replacedByName: replacement?['name'] as String?,
+    );
+  }
+
+  static PaymentStatus paymentStatusFromDb(String? s) => switch (s) {
+    'claimed' => PaymentStatus.claimed,
+    'confirmed' => PaymentStatus.confirmed,
+    'not_owed' => PaymentStatus.notOwed,
+    _ => PaymentStatus.unpaid,
+  };
+
+  static String paymentStatusToDb(PaymentStatus s) => switch (s) {
+    PaymentStatus.unpaid => 'unpaid',
+    PaymentStatus.claimed => 'claimed',
+    PaymentStatus.confirmed => 'confirmed',
+    PaymentStatus.notOwed => 'not_owed',
+  };
 
   static GameStatus _status(String s) => switch (s) {
     'full' => GameStatus.full,

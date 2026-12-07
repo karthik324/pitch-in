@@ -13,6 +13,8 @@ import '../../features/auth/presentation/splash_page.dart';
 import '../../core/sharing/clipboard_service.dart';
 import '../../features/games/presentation/create/create_game_cubit.dart';
 import '../../features/games/presentation/create_game_page.dart';
+import '../../features/games/domain/game_details_repository.dart';
+import '../../features/games/presentation/details/game_details_cubit.dart';
 import '../../features/games/presentation/game_details_page.dart';
 import '../../features/games/domain/games_repository.dart';
 import '../../features/games/presentation/games_home_page.dart';
@@ -101,9 +103,17 @@ GoRouter createRouter({
                   GoRoute(
                     path: ':gameId',
                     parentNavigatorKey: rootKey,
-                    builder: (_, state) => GameDetailsPage(
-                      gameId: state.pathParameters['gameId']!,
-                    ),
+                    builder: (context, state) {
+                      final id = state.pathParameters['gameId']!;
+                      return BlocProvider(
+                        create: (_) => GameDetailsCubit(
+                          gameId: id,
+                          repository: context.read<GameDetailsRepository>(),
+                          clipboard: context.read<ClipboardService>(),
+                        )..load(),
+                        child: GameDetailsPage(gameId: id),
+                      );
+                    },
                     routes: [
                       GoRoute(
                         path: 'teams',
