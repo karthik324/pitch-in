@@ -14,6 +14,8 @@ class FakeAuthRepository implements AuthRepository {
   /// [signInAs] when null.
   AuthFailure? nextFailure;
   String signInAs = 'organizer-1';
+  String? googleName = 'Karthik Dileep';
+  String? googleEmail = 'organizer@example.com';
   int signInCalls = 0;
   Completer<void>? signInGate;
 
@@ -39,6 +41,11 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  OrganizerAccount? get currentUser => _userId == null
+      ? null
+      : OrganizerAccount(id: _userId!, email: googleEmail, name: googleName);
+
+  @override
   Future<void> signInWithGoogle() async {
     signInCalls++;
     if (signInGate != null) await signInGate!.future;
@@ -57,9 +64,33 @@ class FakeOrganizerRepository implements OrganizerRepository {
   bool hasGroupResult;
   Object? error;
 
+  /// Thrown by the next createGroup(). With [createsDespiteFailure], the
+  /// group is created anyway (connection dropped after the server committed).
+  SetupFailure? createFailure;
+  bool createsDespiteFailure = false;
+  Completer<void>? createGate;
+  final createCalls = <({String groupName, String name, String phone})>[];
+
   @override
   Future<bool> hasGroup() async {
     if (error != null) throw error!;
     return hasGroupResult;
+  }
+
+  @override
+  Future<String> createGroup({
+    required String groupName,
+    required String name,
+    required String phone,
+  }) async {
+    createCalls.add((groupName: groupName, name: name, phone: phone));
+    if (createGate != null) await createGate!.future;
+    final failure = createFailure;
+    if (failure != null) {
+      if (createsDespiteFailure) hasGroupResult = true;
+      throw failure;
+    }
+    hasGroupResult = true;
+    return 'group-1';
   }
 }

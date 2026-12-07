@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/domain/auth_repository.dart';
+import '../../features/auth/domain/organizer_repository.dart';
 import '../../features/auth/presentation/session/session_cubit.dart';
+import '../../features/auth/presentation/setup/setup_cubit.dart';
 import '../../features/auth/presentation/setup_page.dart';
 import '../../features/auth/presentation/sign_in/sign_in_cubit.dart';
 import '../../features/auth/presentation/sign_in_page.dart';
@@ -41,7 +43,17 @@ GoRouter createRouter({
           child: const SignInPage(),
         ),
       ),
-      GoRoute(path: Routes.setup, builder: (_, _) => const SetupPage()),
+      GoRoute(
+        path: Routes.setup,
+        builder: (context, _) => BlocProvider(
+          create: (_) => SetupCubit(
+            organizer: context.read<OrganizerRepository>(),
+            session: session,
+            initialName: context.read<AuthRepository>().currentUser?.name,
+          ),
+          child: const SetupPage(),
+        ),
+      ),
 
       // Player web join page. Public, no login.
       GoRoute(

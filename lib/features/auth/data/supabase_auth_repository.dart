@@ -37,6 +37,15 @@ class SupabaseAuthRepository implements AuthRepository {
         );
   }
 
+  @override
+  OrganizerAccount? get currentUser {
+    final user = _client.auth.currentUser;
+    if (user == null) return null;
+    final meta = user.userMetadata ?? const {};
+    final name = (meta['full_name'] ?? meta['name']) as String?;
+    return OrganizerAccount(id: user.id, email: user.email, name: name);
+  }
+
   // google_sign_in 7 must be initialised exactly once.
   Future<void> _ensureGoogle() =>
       _googleInit ??= _google.initialize(serverClientId: _webClientId);
