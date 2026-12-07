@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/sharing/share_service.dart';
 import '../features/auth/domain/auth_repository.dart';
 import '../features/auth/domain/organizer_repository.dart';
 import '../features/auth/presentation/session/session_cubit.dart';
+import '../features/games/domain/games_repository.dart';
+import '../features/group/domain/group_repository.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
 import 'theme/app_theme.dart';
@@ -14,11 +17,17 @@ class PitchInApp extends StatefulWidget {
     super.key,
     required this.authRepository,
     required this.organizerRepository,
+    required this.groupRepository,
+    required this.gamesRepository,
+    this.shareService = const SystemShareService(),
     this.initialLocation = Routes.splash,
   });
 
   final AuthRepository authRepository;
   final OrganizerRepository organizerRepository;
+  final GroupRepository groupRepository;
+  final GamesRepository gamesRepository;
+  final ShareService shareService;
 
   /// Injectable for tests.
   final String initialLocation;
@@ -50,6 +59,13 @@ class _PitchInAppState extends State<PitchInApp> {
       providers: [
         RepositoryProvider.value(value: widget.authRepository),
         RepositoryProvider.value(value: widget.organizerRepository),
+        RepositoryProvider<GroupRepository>.value(
+          value: widget.groupRepository,
+        ),
+        RepositoryProvider<GamesRepository>.value(
+          value: widget.gamesRepository,
+        ),
+        RepositoryProvider<ShareService>.value(value: widget.shareService),
       ],
       child: BlocProvider.value(
         value: _session,

@@ -13,6 +13,19 @@ abstract final class Env {
     'GOOGLE_WEB_CLIENT_ID',
   );
 
+  /// Public address of the player join page (Flutter web), e.g.
+  /// `https://pitchin.app`. Join links are `<this>/join/<gameId>`.
+  /// Empty until the web app is hosted (domain: docs/PLAN.md §13).
+  static const joinBaseUrl = String.fromEnvironment('JOIN_BASE_URL');
+
+  /// The link players open from WhatsApp, or null if [joinBaseUrl] isn't set.
+  static Uri? joinLink(String gameId) {
+    final base = joinBaseUrl.trim();
+    if (base.isEmpty) return null;
+    final root = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+    return Uri.parse('$root/join/$gameId');
+  }
+
   static void assertConfigured() {
     if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
       throw StateError(

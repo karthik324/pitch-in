@@ -7,6 +7,8 @@ import 'core/config/env.dart';
 import 'core/supabase/supabase_client.dart';
 import 'features/auth/data/supabase_auth_repository.dart';
 import 'features/auth/data/supabase_organizer_repository.dart';
+import 'features/games/data/supabase_games_repository.dart';
+import 'features/group/data/supabase_group_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +25,8 @@ Future<void> main() async {
         googleWebClientId: Env.googleWebClientId,
       ),
       organizerRepository: SupabaseOrganizerRepository(supabase),
+      groupRepository: SupabaseGroupRepository(supabase),
+      gamesRepository: SupabaseGamesRepository(supabase),
     ),
   );
 }
