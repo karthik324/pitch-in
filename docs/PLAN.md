@@ -32,7 +32,8 @@
 
 ### 4.1 Create a game
 - Organizer enters: turf name, date/time, total booking cost, **number of slots (even number)**.
-- **Share per person = total cost ÷ slots.** It's fixed when the game is created and doesn't change if someone backs out (see 4.3).
+- **Share per person = total cost ÷ slots, rounded up to whole rupees** (₹2,800 ÷ 12 = ₹234). It's fixed when the game is created and doesn't change if someone backs out (see 4.3).
+- Formats: 5v5, 6v6, 7v7, 8v8, 9v9, 10v10, 11v11 (10–22 slots).
 
 ### 4.2 Join link (Flutter web)
 - Organizer shares one link in WhatsApp.
@@ -70,7 +71,7 @@
 - The algorithm splits the **confirmed** players (not backups) into two teams, balancing:
   - total skill, and
   - positions (e.g. one GK per team, even split of DEF/MID/FWD).
-- With 10–16 players, it tries **every possible split** (14 players ≈ 16k combinations, instant on a phone) and picks the best one.
+- With 10–22 players (5v5 to 11v11), it tries **every possible split** (14 players ≈ 1.7k distinct splits; 22 players ≈ 350k, still well under a second on a phone) and picks the best one.
 - **Variety:** pick randomly from the top few splits so the teams aren't identical every week.
 - The organizer can still swap players by hand before finalizing.
 - If a backup is swapped in after teams are made, the backup takes the empty spot, or the organizer can rebalance.

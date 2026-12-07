@@ -33,7 +33,8 @@ Game game({
   dateTime: at,
   totalCost: totalCost,
   slots: slots,
-  sharePerPerson: (totalCost / slots).round(),
+  // Whole rupees, rounded up, like the database.
+  sharePerPerson: ((totalCost / 100) / slots).ceil() * 100,
   status: status,
   participations: people,
   result: result,

@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:pitch_in/core/sharing/clipboard_service.dart';
 import 'package:pitch_in/core/sharing/share_service.dart';
 import 'package:pitch_in/features/auth/domain/auth_failure.dart';
 import 'package:pitch_in/features/auth/domain/auth_repository.dart';
 import 'package:pitch_in/features/auth/domain/organizer_repository.dart';
 import 'package:pitch_in/features/games/domain/game.dart';
 import 'package:pitch_in/features/games/domain/games_repository.dart';
+import 'package:pitch_in/features/games/domain/new_game.dart';
 import 'package:pitch_in/features/group/domain/group_repository.dart';
 
 class FakeAuthRepository implements AuthRepository {
@@ -138,6 +140,66 @@ class FakeGamesRepository implements GamesRepository {
 
   @override
   Stream<void> changes(String groupId) => _changes.stream;
+
+  GroupDefaults defaults = const GroupDefaults();
+  Object? prefillError;
+  CreateGameFailure? createFailure;
+
+  /// The server saves the game but the reply is lost.
+  bool createsDespiteFailure = false;
+  final createIds = <String>[];
+  final created = <Game>[];
+
+  @override
+  Future<(GroupDefaults, Game?)> prefillData(String groupId) async {
+    if (prefillError != null) throw prefillError!;
+    final sorted = [...games]..sort((a, b) => b.dateTime.compareTo(a.dateTime));
+    return (defaults, sorted.isEmpty ? null : sorted.first);
+  }
+
+  @override
+  Future<Game> createGame({
+    required String id,
+    required String groupId,
+    required String turf,
+    required DateTime kickoff,
+    required int totalCostRupees,
+    required int slots,
+  }) async {
+    createIds.add(id);
+    final existing = created.where((g) => g.id == id);
+    if (existing.isNotEmpty) return existing.first; // idempotent by id
+    final game = Game(
+      id: id,
+      turf: turf,
+      dateTime: kickoff,
+      totalCost: totalCostRupees * 100,
+      slots: slots,
+      sharePerPerson:
+          shareRupees(totalRupees: totalCostRupees, slots: slots) * 100,
+      status: GameStatus.open,
+    );
+    final failure = createFailure;
+    if (failure != null) {
+      if (createsDespiteFailure) {
+        created.add(game);
+        games = [...games, game];
+      }
+      createFailure = null; // next attempt goes through
+      throw failure;
+    }
+    created.add(game);
+    games = [...games, game];
+    emitChange();
+    return game;
+  }
+}
+
+class FakeClipboardService implements ClipboardService {
+  final copied = <String>[];
+
+  @override
+  Future<void> copyText(String text) async => copied.add(text);
 }
 
 class FakeShareService implements ShareService {
