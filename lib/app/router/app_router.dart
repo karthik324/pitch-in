@@ -12,7 +12,10 @@ import '../../features/auth/presentation/sign_in_page.dart';
 import '../../features/auth/presentation/splash_page.dart';
 import '../../features/games/presentation/create_game_page.dart';
 import '../../features/games/presentation/game_details_page.dart';
+import '../../features/games/domain/games_repository.dart';
 import '../../features/games/presentation/games_home_page.dart';
+import '../../features/games/presentation/home/home_cubit.dart';
+import '../../features/group/domain/group_repository.dart';
 import '../../features/group/presentation/group_page.dart';
 import '../../features/join/presentation/join_page.dart';
 import '../../features/players/presentation/players_page.dart';
@@ -69,7 +72,15 @@ GoRouter createRouter({
             routes: [
               GoRoute(
                 path: Routes.games,
-                builder: (_, _) => const GamesHomePage(),
+                // Lives as long as the Games tab (indexed stack), so switching
+                // tabs doesn't reload.
+                builder: (context, _) => BlocProvider(
+                  create: (_) => HomeCubit(
+                    groups: context.read<GroupRepository>(),
+                    games: context.read<GamesRepository>(),
+                  )..load(),
+                  child: const GamesHomePage(),
+                ),
                 routes: [
                   // Full-screen pages pushed over the shell (no bottom nav).
                   // `new` must come before `:gameId`.

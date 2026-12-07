@@ -7,27 +7,37 @@ import 'package:pitch_in/features/auth/domain/auth_failure.dart';
 import 'package:pitch_in/features/auth/domain/organizer_repository.dart';
 import 'package:pitch_in/core/widgets/labeled_text_field.dart';
 import 'package:pitch_in/features/auth/presentation/sign_in_page.dart';
+import 'package:pitch_in/features/games/domain/game.dart';
 
 import '../helpers/fakes.dart';
+import '../helpers/game_builders.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   late FakeOrganizerRepository organizer;
+  late FakeGamesRepository gamesRepo;
+  late FakeShareService share;
 
   Future<FakeAuthRepository> pumpApp(
     WidgetTester tester, {
     String? userId,
     bool hasGroup = true,
     String initialLocation = Routes.splash,
+    List<Game>? games,
   }) async {
     final auth = FakeAuthRepository(initialUserId: userId);
     organizer = FakeOrganizerRepository(hasGroupResult: hasGroup);
+    gamesRepo = FakeGamesRepository(games);
+    share = FakeShareService();
     await tester.pumpWidget(
       PitchInApp(
         authRepository: auth,
         organizerRepository: organizer,
+        groupRepository: FakeGroupRepository(),
+        gamesRepository: gamesRepo,
+        shareService: share,
         initialLocation: initialLocation,
       ),
     );
@@ -81,7 +91,7 @@ void main() {
       await tester.tap(find.text('Continue with Google'));
       await tester.pumpAndSettle();
       expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.textContaining('Main.dc.html'), findsOneWidget);
+      expect(find.text('No game coming up'), findsOneWidget);
     });
 
     testWidgets('a failure shows a snackbar; cancelling does not', (
@@ -182,7 +192,7 @@ void main() {
       expect(organizer.createCalls.single.phone, '+919876543210');
       expect(organizer.createCalls.single.name, 'Karthik Dileep');
       expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.textContaining('Main.dc.html'), findsOneWidget);
+      expect(find.text('No game coming up'), findsOneWidget);
     });
 
     testWidgets('keyboard Done on the last field submits', (tester) async {
@@ -223,6 +233,107 @@ void main() {
       await tester.tap(link);
       await tester.pumpAndSettle();
       expect(find.byType(SignInPage), findsOneWidget);
+    });
+  });
+
+  group('Games tab', () {
+    Future<void> openHome(WidgetTester tester, List<Game> games) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester, userId: 'u1', games: games);
+    }
+
+    final soon = DateTime.now().add(const Duration(days: 2));
+
+    testWidgets('greets the organizer by first name', (tester) async {
+      await openHome(tester, []);
+      expect(find.textContaining(', Karthik'), findsOneWidget);
+      expect(find.text('Pitch In'), findsOneWidget);
+      expect(find.text('New game'), findsOneWidget);
+    });
+
+    testWidgets('empty state offers to create a game', (tester) async {
+      await openHome(tester, []);
+      await tester.tap(find.text('Create a game'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Create.dc.html'), findsOneWidget);
+    });
+
+    testWidgets('next game shows slots, backups, share and payments', (
+      tester,
+    ) async {
+      await openHome(tester, [game(at: soon, people: mockupPeople())]);
+      expect(find.text('NEXT GAME'), findsOneWidget);
+      expect(find.text('Kickers Arena · 7-a-side'), findsOneWidget);
+      expect(find.text('₹200 each'), findsOneWidget);
+      expect(find.text('12 of 14 slots filled'), findsOneWidget);
+      expect(find.text('2 backups'), findsOneWidget);
+      expect(find.text('4 unpaid'), findsOneWidget);
+      expect(find.text('₹1,600 of ₹2,400 collected'), findsOneWidget);
+    });
+
+    testWidgets('Share link without JOIN_BASE_URL explains why', (
+      tester,
+    ) async {
+      // Tests run without --dart-define, so JOIN_BASE_URL is empty.
+      await openHome(tester, [game(at: soon)]);
+      await tester.tap(find.text('Share link'));
+      await tester.pump();
+      expect(find.textContaining('JOIN_BASE_URL'), findsOneWidget);
+      expect(share.shared, isEmpty);
+    });
+
+    testWidgets('Make teams and Payments open their screens', (tester) async {
+      await openHome(tester, [game(at: soon, people: mockupPeople())]);
+      await tester.tap(find.text('Make teams'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Teams.dc.html'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Payments'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Game.dc.html'), findsOneWidget);
+    });
+
+    testWidgets('past games show score and payment chips', (tester) async {
+      final past = DateTime.now().subtract(const Duration(days: 7));
+      await openHome(tester, [
+        game(
+          id: 'a',
+          at: past,
+          status: GameStatus.settled,
+          result: const GameResult(scoreA: 5, scoreB: 4),
+        ),
+        game(
+          id: 'b',
+          at: past.subtract(const Duration(days: 7)),
+          people: [
+            part(),
+            part(pay: PaymentStatus.confirmed),
+          ],
+          result: const GameResult(scoreA: 3, scoreB: 3),
+        ),
+      ]);
+      expect(find.text('PAST GAMES'), findsOneWidget);
+      expect(find.text('Blue 5 – 4 White'), findsOneWidget);
+      expect(find.text('Settled'), findsOneWidget);
+      expect(find.text('1 unpaid'), findsOneWidget);
+    });
+
+    testWidgets('updates live when a player joins', (tester) async {
+      final g = game(at: soon, people: [part()]);
+      await openHome(tester, [g]);
+      expect(find.text('1 of 14 slots filled'), findsOneWidget);
+
+      gamesRepo.games = [
+        game(at: soon, people: [part(), part()]),
+      ];
+      gamesRepo.emitChange();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 14 slots filled'), findsOneWidget);
     });
   });
 

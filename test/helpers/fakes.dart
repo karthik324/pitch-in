@@ -1,8 +1,12 @@
 import 'dart:async';
 
+import 'package:pitch_in/core/sharing/share_service.dart';
 import 'package:pitch_in/features/auth/domain/auth_failure.dart';
 import 'package:pitch_in/features/auth/domain/auth_repository.dart';
 import 'package:pitch_in/features/auth/domain/organizer_repository.dart';
+import 'package:pitch_in/features/games/domain/game.dart';
+import 'package:pitch_in/features/games/domain/games_repository.dart';
+import 'package:pitch_in/features/group/domain/group_repository.dart';
 
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({String? initialUserId}) : _userId = initialUserId;
@@ -93,4 +97,52 @@ class FakeOrganizerRepository implements OrganizerRepository {
     hasGroupResult = true;
     return 'group-1';
   }
+}
+
+class FakeGroupRepository implements GroupRepository {
+  FakeGroupRepository({
+    this.group = const CurrentGroup(
+      id: 'group-1',
+      name: 'Sunday Ballers',
+      organizerName: 'Karthik Dileep',
+    ),
+  });
+
+  CurrentGroup group;
+  Object? error;
+
+  @override
+  Future<CurrentGroup> currentGroup() async {
+    if (error != null) throw error!;
+    return group;
+  }
+}
+
+class FakeGamesRepository implements GamesRepository {
+  FakeGamesRepository([List<Game>? games]) : games = games ?? [];
+
+  List<Game> games;
+  Object? error;
+  int fetchCount = 0;
+  final _changes = StreamController<void>.broadcast();
+
+  /// Simulates a realtime change (e.g. a player joins).
+  void emitChange() => _changes.add(null);
+
+  @override
+  Future<List<Game>> fetchGames(String groupId) async {
+    fetchCount++;
+    if (error != null) throw error!;
+    return games;
+  }
+
+  @override
+  Stream<void> changes(String groupId) => _changes.stream;
+}
+
+class FakeShareService implements ShareService {
+  final shared = <String>[];
+
+  @override
+  Future<void> shareText(String text) async => shared.add(text);
 }

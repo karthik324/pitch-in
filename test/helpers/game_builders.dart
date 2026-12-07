@@ -1,0 +1,49 @@
+import 'package:pitch_in/features/games/domain/game.dart';
+
+var _seq = 0;
+
+Participation part({
+  ParticipationRole role = ParticipationRole.confirmed,
+  ParticipationState state = ParticipationState.active,
+  PaymentStatus pay = PaymentStatus.unpaid,
+}) {
+  _seq++;
+  return Participation(
+    id: 'p$_seq',
+    playerId: 'pl$_seq',
+    role: role,
+    state: state,
+    paymentStatus: pay,
+  );
+}
+
+/// A 14-slot game at ₹2,800 (₹200 each) unless told otherwise.
+Game game({
+  String id = 'g1',
+  required DateTime at,
+  String turf = 'Kickers Arena',
+  int slots = 14,
+  int totalCost = 280000,
+  GameStatus status = GameStatus.open,
+  List<Participation> people = const [],
+  GameResult? result,
+}) => Game(
+  id: id,
+  turf: turf,
+  dateTime: at,
+  totalCost: totalCost,
+  slots: slots,
+  sharePerPerson: (totalCost / slots).round(),
+  status: status,
+  participations: people,
+  result: result,
+);
+
+/// The mockup's next game: 12 of 14 in, 2 backups, 8 paid, 4 unpaid.
+List<Participation> mockupPeople() => [
+  for (var i = 0; i < 8; i++) part(pay: PaymentStatus.confirmed),
+  for (var i = 0; i < 3; i++) part(),
+  part(pay: PaymentStatus.claimed),
+  part(role: ParticipationRole.backup, pay: PaymentStatus.notOwed),
+  part(role: ParticipationRole.backup, pay: PaymentStatus.notOwed),
+];
