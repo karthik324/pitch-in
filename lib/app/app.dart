@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/sharing/clipboard_service.dart';
+import '../core/sharing/link_launcher.dart';
 import '../core/sharing/share_service.dart';
 import '../features/auth/domain/auth_repository.dart';
 import '../features/auth/domain/organizer_repository.dart';
 import '../features/auth/presentation/session/session_cubit.dart';
+import '../features/games/domain/game_details_repository.dart';
 import '../features/games/domain/games_repository.dart';
 import '../features/group/domain/group_repository.dart';
 import 'router/app_router.dart';
@@ -20,8 +22,10 @@ class PitchInApp extends StatefulWidget {
     required this.organizerRepository,
     required this.groupRepository,
     required this.gamesRepository,
+    required this.gameDetailsRepository,
     this.shareService = const SystemShareService(),
     this.clipboardService = const SystemClipboardService(),
+    this.linkLauncher = const SystemLinkLauncher(),
     this.initialLocation = Routes.splash,
   });
 
@@ -29,8 +33,10 @@ class PitchInApp extends StatefulWidget {
   final OrganizerRepository organizerRepository;
   final GroupRepository groupRepository;
   final GamesRepository gamesRepository;
+  final GameDetailsRepository gameDetailsRepository;
   final ShareService shareService;
   final ClipboardService clipboardService;
+  final LinkLauncher linkLauncher;
 
   /// Injectable for tests.
   final String initialLocation;
@@ -72,6 +78,10 @@ class _PitchInAppState extends State<PitchInApp> {
         RepositoryProvider<ClipboardService>.value(
           value: widget.clipboardService,
         ),
+        RepositoryProvider<GameDetailsRepository>.value(
+          value: widget.gameDetailsRepository,
+        ),
+        RepositoryProvider<LinkLauncher>.value(value: widget.linkLauncher),
       ],
       child: BlocProvider.value(
         value: _session,

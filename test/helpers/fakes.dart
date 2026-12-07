@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:pitch_in/core/sharing/clipboard_service.dart';
+import 'package:pitch_in/core/sharing/link_launcher.dart';
 import 'package:pitch_in/core/sharing/share_service.dart';
 import 'package:pitch_in/features/auth/domain/auth_failure.dart';
 import 'package:pitch_in/features/auth/domain/auth_repository.dart';
 import 'package:pitch_in/features/auth/domain/organizer_repository.dart';
 import 'package:pitch_in/features/games/domain/game.dart';
+import 'package:pitch_in/features/games/domain/game_details_repository.dart';
 import 'package:pitch_in/features/games/domain/games_repository.dart';
 import 'package:pitch_in/features/games/domain/new_game.dart';
 import 'package:pitch_in/features/group/domain/group_repository.dart';
@@ -207,4 +209,150 @@ class FakeShareService implements ShareService {
 
   @override
   Future<void> shareText(String text) async => shared.add(text);
+}
+
+class FakeLinkLauncher implements LinkLauncher {
+  final opened = <({String phone, String? text})>[];
+
+  @override
+  Future<bool> openWhatsApp({required String phone, String? text}) async {
+    opened.add((phone: phone, text: text));
+    return true;
+  }
+}
+
+/// In-memory game that applies the same rules as the database functions
+/// (swap_in_backup, drop_out).
+class FakeGameDetailsRepository implements GameDetailsRepository {
+  FakeGameDetailsRepository([this.game]);
+
+  Game? game;
+  Object? error;
+  Object? writeError;
+  DateTime now = DateTime(2026, 12, 10, 18);
+  final _changes = StreamController<void>.broadcast();
+
+  void emitChange() => _changes.add(null);
+
+  List<Participation> get _ps => game!.participations;
+
+  void _replace(Participation old, Participation updated) {
+    game = Game(
+      id: game!.id,
+      turf: game!.turf,
+      dateTime: game!.dateTime,
+      totalCost: game!.totalCost,
+      slots: game!.slots,
+      sharePerPerson: game!.sharePerPerson,
+      status: game!.status,
+      result: game!.result,
+      participations: [for (final p in _ps) p.id == old.id ? updated : p],
+    );
+  }
+
+  Participation _copy(
+    Participation p, {
+    ParticipationRole? role,
+    ParticipationState? state,
+    PaymentStatus? pay,
+    int? Function()? backupOrder,
+    DateTime? droppedAt,
+    bool? late,
+    String? replacedBy,
+    String? replacedByName,
+  }) => Participation(
+    id: p.id,
+    playerId: p.playerId,
+    role: role ?? p.role,
+    state: state ?? p.state,
+    paymentStatus: pay ?? p.paymentStatus,
+    name: p.name,
+    position: p.position,
+    phone: p.phone,
+    isOrganizer: p.isOrganizer,
+    joinedAt: p.joinedAt,
+    backupOrder: backupOrder != null ? backupOrder() : p.backupOrder,
+    droppedAt: droppedAt ?? p.droppedAt,
+    lateDropout: late ?? p.lateDropout,
+    replacedBy: replacedBy ?? p.replacedBy,
+    replacedByName: replacedByName ?? p.replacedByName,
+  );
+
+  @override
+  Future<Game?> fetchGame(String gameId) async {
+    if (error != null) throw error!;
+    return game;
+  }
+
+  @override
+  Stream<void> changes(String gameId) => _changes.stream;
+
+  @override
+  Future<void> setPaymentStatus(String id, PaymentStatus status) async {
+    if (writeError != null) throw writeError!;
+    final p = _ps.firstWhere((x) => x.id == id);
+    _replace(p, _copy(p, pay: status));
+  }
+
+  @override
+  Future<void> swapIn({
+    required String droppedId,
+    required String backupId,
+  }) async {
+    if (writeError != null) throw writeError!;
+    final dropped = _ps.firstWhere((x) => x.id == droppedId);
+    final backup = _ps.firstWhere((x) => x.id == backupId);
+    _replace(
+      backup,
+      _copy(
+        backup,
+        role: ParticipationRole.confirmed,
+        backupOrder: () => null,
+        pay: PaymentStatus.unpaid,
+      ),
+    );
+    _replace(
+      dropped,
+      _copy(
+        dropped,
+        state: ParticipationState.replaced,
+        replacedBy: backup.playerId,
+        replacedByName: backup.name,
+        pay: dropped.paymentStatus == PaymentStatus.confirmed
+            ? PaymentStatus.confirmed
+            : PaymentStatus.notOwed,
+      ),
+    );
+  }
+
+  @override
+  Future<void> dropOut({required String gameId, required String phone}) async {
+    if (writeError != null) throw writeError!;
+    final p = _ps.firstWhere((x) => x.phone == phone && x.isActive);
+    if (p.role == ParticipationRole.backup) {
+      _replace(
+        p,
+        _copy(
+          p,
+          state: ParticipationState.dropped,
+          droppedAt: now,
+          pay: PaymentStatus.notOwed,
+        ),
+      );
+      return;
+    }
+    final late = now.isAfter(
+      game!.dateTime.subtract(const Duration(hours: 12)),
+    );
+    _replace(
+      p,
+      _copy(p, state: ParticipationState.dropped, droppedAt: now, late: late),
+    );
+    final backups = _ps
+        .where((x) => x.role == ParticipationRole.backup && x.isActive)
+        .toList();
+    if (backups.length == 1) {
+      await swapIn(droppedId: p.id, backupId: backups.single.id);
+    }
+  }
 }

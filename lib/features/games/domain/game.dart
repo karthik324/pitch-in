@@ -1,4 +1,7 @@
 import 'package:equatable/equatable.dart';
+import 'package:team_balancer/team_balancer.dart';
+
+export 'package:team_balancer/team_balancer.dart' show Position;
 
 enum GameStatus { open, full, teamsMade, played, settled }
 
@@ -18,6 +21,16 @@ class Participation extends Equatable {
     required this.role,
     required this.state,
     required this.paymentStatus,
+    this.name,
+    this.position,
+    this.phone,
+    this.isOrganizer = false,
+    this.joinedAt,
+    this.backupOrder,
+    this.droppedAt,
+    this.lateDropout = false,
+    this.replacedBy,
+    this.replacedByName,
   });
 
   final String id;
@@ -26,8 +39,48 @@ class Participation extends Equatable {
   final ParticipationState state;
   final PaymentStatus paymentStatus;
 
+  // Details, loaded on the game details screen (null on the home screen).
+  final String? name;
+  final Position? position;
+
+  /// Organizer-only (RLS). Null for players added without a number.
+  final String? phone;
+
+  /// The group's organizer (has a login), shown as "Organizer".
+  final bool isOrganizer;
+  final DateTime? joinedAt;
+
+  /// 1, 2, 3… place in the backup line.
+  final int? backupOrder;
+  final DateTime? droppedAt;
+
+  /// Dropped within 12 h of kickoff (a flag only; PLAN.md §4.3).
+  final bool lateDropout;
+
+  /// Player id / name of whoever took this slot after a dropout.
+  final String? replacedBy;
+  final String? replacedByName;
+
+  bool get isActive => state == ParticipationState.active;
+
   @override
-  List<Object?> get props => [id, playerId, role, state, paymentStatus];
+  List<Object?> get props => [
+    id,
+    playerId,
+    role,
+    state,
+    paymentStatus,
+    name,
+    position,
+    phone,
+    isOrganizer,
+    joinedAt,
+    backupOrder,
+    droppedAt,
+    lateDropout,
+    replacedBy,
+    replacedByName,
+  ];
 }
 
 class GameResult extends Equatable {

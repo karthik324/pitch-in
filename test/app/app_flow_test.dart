@@ -20,6 +20,8 @@ void main() {
   late FakeGamesRepository gamesRepo;
   late FakeShareService share;
   late FakeClipboardService clipboard;
+  late FakeGameDetailsRepository detailsRepo;
+  late FakeLinkLauncher launcher;
 
   Future<FakeAuthRepository> pumpApp(
     WidgetTester tester, {
@@ -27,12 +29,15 @@ void main() {
     bool hasGroup = true,
     String initialLocation = Routes.splash,
     List<Game>? games,
+    Game? detailsGame,
   }) async {
     final auth = FakeAuthRepository(initialUserId: userId);
     organizer = FakeOrganizerRepository(hasGroupResult: hasGroup);
     gamesRepo = FakeGamesRepository(games);
     share = FakeShareService();
     clipboard = FakeClipboardService();
+    detailsRepo = FakeGameDetailsRepository(detailsGame);
+    launcher = FakeLinkLauncher();
     await tester.pumpWidget(
       PitchInApp(
         authRepository: auth,
@@ -41,6 +46,8 @@ void main() {
         gamesRepository: gamesRepo,
         shareService: share,
         clipboardService: clipboard,
+        gameDetailsRepository: detailsRepo,
+        linkLauncher: launcher,
         initialLocation: initialLocation,
       ),
     );
@@ -137,8 +144,13 @@ void main() {
     });
 
     testWidgets('game details is full screen over the shell', (tester) async {
-      await pumpApp(tester, userId: 'u1', initialLocation: Routes.game('g1'));
-      expect(find.textContaining('Game.dc.html'), findsOneWidget);
+      await pumpApp(
+        tester,
+        userId: 'u1',
+        initialLocation: Routes.game('g1'),
+        detailsGame: game(at: DateTime.now().add(const Duration(days: 2))),
+      );
+      expect(find.text('CONFIRMED · 0/14'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
     });
   });
@@ -297,7 +309,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Payments'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Game.dc.html'), findsOneWidget);
+      // Unknown to the details fake → the not-found message on that screen.
+      expect(find.text("This game doesn't exist anymore."), findsOneWidget);
     });
 
     testWidgets('past games show score and payment chips', (tester) async {
@@ -461,6 +474,191 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Discard this game?'), findsNothing);
       expect(find.text('No game coming up'), findsOneWidget);
+    });
+  });
+
+  group('Game details', () {
+    final kickoff = DateTime.now().add(const Duration(days: 2));
+
+    // The mockup's game: Sanjay claimed, Arjun came from the backups after
+    // Rahul's late dropout, two more backups waiting.
+    Game mockupGame({bool openSlot = false}) {
+      final arjun = part(
+        id: 'arjun',
+        name: 'Arjun',
+        position: Position.fwd,
+        phone: '+919800000002',
+      );
+      return game(
+        id: 'g1',
+        at: kickoff,
+        people: [
+          part(
+            name: 'Karthik',
+            position: Position.mid,
+            organizer: true,
+            pay: PaymentStatus.confirmed,
+          ),
+          arjun,
+          part(
+            name: 'Vishnu',
+            position: Position.gk,
+            pay: PaymentStatus.confirmed,
+          ),
+          part(
+            id: 'sanjay',
+            name: 'Sanjay',
+            position: Position.def,
+            pay: PaymentStatus.claimed,
+            phone: '+919800000004',
+          ),
+          part(
+            name: 'Rahul',
+            position: Position.mid,
+            state: openSlot
+                ? ParticipationState.dropped
+                : ParticipationState.replaced,
+            pay: openSlot ? PaymentStatus.unpaid : PaymentStatus.notOwed,
+            late: true,
+            droppedAt: kickoff.subtract(const Duration(hours: 8, minutes: 5)),
+            replacedBy: openSlot ? null : arjun.playerId,
+            replacedByName: openSlot ? null : 'Arjun',
+          ),
+          part(
+            name: 'Nikhil',
+            position: Position.mid,
+            role: ParticipationRole.backup,
+            backupOrder: 1,
+            pay: PaymentStatus.notOwed,
+            phone: '+919800000006',
+          ),
+          part(
+            name: 'Faiz',
+            position: Position.def,
+            role: ParticipationRole.backup,
+            backupOrder: 2,
+            pay: PaymentStatus.notOwed,
+          ),
+        ],
+      );
+    }
+
+    Future<void> openDetails(WidgetTester tester, Game g) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(
+        tester,
+        userId: 'u1',
+        initialLocation: Routes.game(g.id),
+        detailsGame: g,
+      );
+    }
+
+    testWidgets('players tab matches the mockup', (tester) async {
+      await openDetails(tester, mockupGame());
+      expect(find.text('Kickers Arena · ₹2,800 · ₹200 each'), findsOneWidget);
+      expect(find.text('CONFIRMED · 4/14'), findsOneWidget);
+      expect(find.text('2 paid'), findsOneWidget);
+      expect(find.text('MID · Organizer'), findsOneWidget);
+      expect(find.text('FWD · from backups'), findsOneWidget);
+      expect(find.text('Confirm paid'), findsOneWidget);
+      expect(find.text('Unpaid'), findsOneWidget);
+      expect(find.text('MID · next in line'), findsOneWidget);
+      expect(find.text('Swap in'), findsNothing); // no open slot
+      expect(
+        find.textContaining(
+          'late dropout (8 h before kickoff) · replaced by Arjun',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Confirm paid marks the claim as paid', (tester) async {
+      await openDetails(tester, mockupGame());
+      await tester.tap(find.text('Confirm paid'));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm paid'), findsNothing);
+      expect(find.text('3 paid'), findsOneWidget);
+    });
+
+    testWidgets('Swap in → sheet → Notify and Copy for group', (tester) async {
+      await openDetails(tester, mockupGame(openSlot: true));
+      expect(find.text('Swap in'), findsNWidgets(2));
+      expect(find.textContaining('slot open, owes ₹200'), findsOneWidget);
+
+      await tester.tap(find.text('Swap in').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Nikhil is in'), findsOneWidget);
+
+      await tester.tap(find.text('Notify Nikhil'));
+      await tester.pumpAndSettle();
+      expect(launcher.opened.single.phone, '+919800000006');
+      expect(launcher.opened.single.text, startsWith("You're in for"));
+      expect(find.text('Swap in'), findsNothing);
+      expect(find.text('CONFIRMED · 5/14'), findsOneWidget);
+    });
+
+    testWidgets('Copy reminder copies who still has to pay', (tester) async {
+      await openDetails(tester, mockupGame());
+      await tester.tap(find.text('Copy reminder'));
+      await tester.pumpAndSettle();
+      final msg = clipboard.copied.single;
+      expect(msg, contains('• Arjun'));
+      expect(msg, contains('• Sanjay')); // claimed but not confirmed yet
+      expect(msg, isNot(contains('Vishnu')));
+      expect(find.textContaining('Reminder copied'), findsOneWidget);
+    });
+
+    testWidgets('payments tab: waiting, unpaid, paid; Mark paid', (
+      tester,
+    ) async {
+      await openDetails(tester, mockupGame());
+      await tester.tap(find.text('Payments'));
+      await tester.pumpAndSettle();
+      expect(find.text('₹400'), findsOneWidget);
+      expect(find.text('of ₹800 collected'), findsOneWidget);
+      expect(find.text('WAITING TO CONFIRM'), findsOneWidget);
+      expect(find.text('UNPAID'), findsOneWidget);
+      expect(find.text('PAID'), findsOneWidget);
+
+      await tester.tap(find.text('Mark paid'));
+      await tester.pumpAndSettle();
+      expect(find.text('UNPAID'), findsNothing);
+      expect(find.text('₹600'), findsOneWidget);
+    });
+
+    testWidgets('row sheet: WhatsApp and Drop out with confirmation', (
+      tester,
+    ) async {
+      await openDetails(tester, mockupGame());
+      await tester.tap(find.text('Sanjay'));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm paid'), findsWidgets);
+      expect(find.text('WhatsApp Sanjay'), findsOneWidget);
+
+      await tester.tap(find.text('Drop out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Drop Sanjay out?'), findsOneWidget);
+      expect(find.textContaining('until you swap in a backup'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Drop out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Swap in'), findsNWidgets(2)); // now there's a slot
+      expect(find.textContaining('Sanjay dropped out'), findsOneWidget);
+    });
+
+    testWidgets('all paid: reminder turns into "All paid"', (tester) async {
+      await openDetails(
+        tester,
+        game(
+          id: 'g1',
+          at: kickoff,
+          people: [part(name: 'A', pay: PaymentStatus.confirmed)],
+        ),
+      );
+      expect(find.text('All paid'), findsOneWidget);
+      expect(find.text('Copy reminder'), findsNothing);
     });
   });
 

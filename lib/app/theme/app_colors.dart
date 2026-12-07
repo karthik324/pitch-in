@@ -20,6 +20,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.tint,
     required this.border,
     required this.inputBorder,
+    required this.backupBorder,
     required this.divider,
     required this.warning,
     required this.warningBg,
@@ -64,6 +65,9 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Text fields, unselected chips.
   final Color inputBorder;
 
+  /// Dashed border and badges of the backup list (Game details).
+  final Color backupBorder;
+
   /// Row separators inside lists.
   final Color divider;
 
@@ -95,6 +99,7 @@ class AppColors extends ThemeExtension<AppColors> {
     tint: Color(0xFFE6EEFF),
     border: Color(0xFFD6E2FB),
     inputBorder: Color(0xFFC9D8F8),
+    backupBorder: Color(0xFFA9C1F5),
     divider: Color(0xFFEEF3FF),
     warning: Color(0xFFC2410C),
     warningBg: Color(0xFFFFF4EC),
@@ -127,6 +132,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? tint,
     Color? border,
     Color? inputBorder,
+    Color? backupBorder,
     Color? divider,
     Color? warning,
     Color? warningBg,
@@ -147,6 +153,7 @@ class AppColors extends ThemeExtension<AppColors> {
       tint: tint ?? this.tint,
       border: border ?? this.border,
       inputBorder: inputBorder ?? this.inputBorder,
+      backupBorder: backupBorder ?? this.backupBorder,
       divider: divider ?? this.divider,
       warning: warning ?? this.warning,
       warningBg: warningBg ?? this.warningBg,
@@ -173,6 +180,7 @@ class AppColors extends ThemeExtension<AppColors> {
       tint: l(tint, other.tint),
       border: l(border, other.border),
       inputBorder: l(inputBorder, other.inputBorder),
+      backupBorder: l(backupBorder, other.backupBorder),
       divider: l(divider, other.divider),
       warning: l(warning, other.warning),
       warningBg: l(warningBg, other.warningBg),
