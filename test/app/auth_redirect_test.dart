@@ -8,12 +8,6 @@ String? redirect(SessionStatus s, String location) =>
 
 void main() {
   group('authRedirect', () {
-    test('join links are public in every state', () {
-      for (final s in SessionStatus.values) {
-        expect(redirect(s, Routes.join('abc')), isNull, reason: '$s');
-      }
-    });
-
     test('loading and failed wait on the splash, remembering the target', () {
       for (final s in [SessionStatus.loading, SessionStatus.failed]) {
         expect(redirect(s, Routes.splash), isNull);

@@ -15,7 +15,4 @@ abstract final class Routes {
   static const createGame = '/games/new';
   static String game(String id) => '/games/$id';
   static String teams(String id) => '/games/$id/teams';
-
-  // Player web join link: https://<domain>/join/<gameId>
-  static String join(String gameId) => '/join/$gameId';
 }

@@ -54,6 +54,26 @@ supabase link --project-ref <your-project-ref>
 supabase db push
 ```
 
+## 5. Player join page (Flutter web, Firebase Hosting)
+
+The join page is a separate web entry point, `lib/main_join.dart`. Players aren't signed in; it only uses the anon key and the public database functions (`get_join_page`, `join_game`, `drop_out`, `claim_payment`).
+
+Run it locally:
+
+```sh
+flutter run -d chrome -t lib/main_join.dart --dart-define-from-file=env.json
+# then open http://localhost:<port>/join/<game id>
+```
+
+Deploy (hosting config is in `firebase.json`; the Firebase project ID is in `.firebaserc`):
+
+```sh
+flutter build web -t lib/main_join.dart --dart-define-from-file=env.json --release
+firebase deploy --only hosting
+```
+
+Then set `JOIN_BASE_URL` in `env.json` to the hosting address (e.g. `https://<project-id>.web.app`, later the real domain) and restart the organizer app, so announcements and reminders carry the link.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |
@@ -62,3 +82,6 @@ supabase db push
 | `clientConfigurationError` | No Android OAuth client for `com.pitchin.app` with this machine's debug SHA-1 |
 | Google picker works, then an error | Google provider disabled in Supabase, or the Web client ID isn't in its Client IDs list |
 | Stuck on "Couldn't load your group" | Migrations not pushed, or offline |
+| Join link opens a blank page / 404 | Built without `-t lib/main_join.dart`, or deployed before `flutter build web` |
+| Join page blank, console says "Missing Supabase config" | Built without `--dart-define-from-file=env.json` |
+| Join page says "Couldn't load the game" | Offline, or the join migration isn't pushed |

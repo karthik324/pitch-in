@@ -262,6 +262,7 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 - [x] Phone numbers: **trusted**, no OTP verification for now
 - [x] WhatsApp: **no Business API**; the app writes messages and the organizer copies or shares them into the group
 - [x] Backup swap: **automatic** when there's one backup; with several, the first in line is pre-selected and the **organizer chooses**
+- [x] Join page hosting: **Firebase Hosting** (separate web entry point `lib/main_join.dart`); `<project>.web.app` until the domain is registered
 - [x] Backups are **notified** through a WhatsApp message the app writes for the organizer to send
 - [x] Name availability: **"Pitch In" is free** on the Play Store, on pub.dev, and as a domain
 - [x] Organizer login: **Google Sign-In** via Supabase Auth; a one-step setup links the organizer to their player profile and creates the group
