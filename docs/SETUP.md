@@ -72,7 +72,7 @@ flutter build web -t lib/main_join.dart --dart-define-from-file=env.json --relea
 firebase deploy --only hosting
 ```
 
-Then set `JOIN_BASE_URL` in `env.json` to the hosting address (e.g. `https://<project-id>.web.app`, later the real domain) and restart the organizer app, so announcements and reminders carry the link.
+The live site is `https://pitchin-play.web.app` (Firebase project `pitchin-play`). If you're signed in to several Google accounts in the Firebase CLI, add `--account <the owner account>` to the deploy. Set `JOIN_BASE_URL` in `env.json` to the hosting address (later the real domain) and restart the organizer app, so announcements and reminders carry the link.
 
 ## Troubleshooting
 
