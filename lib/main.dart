@@ -13,7 +13,7 @@ import 'features/group/data/supabase_group_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Clean web URLs (/join/abc instead of /#/join/abc) for the WhatsApp link.
+  // Clean URLs if the organizer app is ever run on the web.
   usePathUrlStrategy();
   // Fonts are bundled in assets/fonts; don't download them at runtime.
   GoogleFonts.config.allowRuntimeFetching = false;

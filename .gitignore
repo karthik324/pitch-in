@@ -49,3 +49,4 @@ env.json
 
 # Supabase CLI local state
 supabase/.temp/
+.firebase/

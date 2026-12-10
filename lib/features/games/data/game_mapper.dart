@@ -13,7 +13,7 @@ abstract final class GameMapper {
       totalCost: toPaise(row['total_cost']),
       slots: (row['slots'] as num).toInt(),
       sharePerPerson: toPaise(row['share_per_person']),
-      status: _status(row['status'] as String),
+      status: gameStatusFromDb(row['status'] as String),
       participations: [
         for (final p in parts.cast<Map<String, dynamic>>()) _participation(p),
       ],
@@ -96,7 +96,7 @@ abstract final class GameMapper {
     PaymentStatus.notOwed => 'not_owed',
   };
 
-  static GameStatus _status(String s) => switch (s) {
+  static GameStatus gameStatusFromDb(String s) => switch (s) {
     'full' => GameStatus.full,
     'teams_made' => GameStatus.teamsMade,
     'played' => GameStatus.played,

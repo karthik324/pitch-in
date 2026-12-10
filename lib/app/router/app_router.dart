@@ -21,7 +21,6 @@ import '../../features/games/presentation/games_home_page.dart';
 import '../../features/games/presentation/home/home_cubit.dart';
 import '../../features/group/domain/group_repository.dart';
 import '../../features/group/presentation/group_page.dart';
-import '../../features/join/presentation/join_page.dart';
 import '../../features/players/presentation/players_page.dart';
 import '../../features/teams/presentation/teams_page.dart';
 import 'app_shell.dart';
@@ -30,7 +29,8 @@ import 'routes.dart';
 import 'stream_listenable.dart';
 
 /// Builds the app router. Organizer routes follow [session] (see
-/// [authRedirect]); `/join/*` is always public.
+/// [authRedirect]). The player join page is a separate web app
+/// (`lib/main_join.dart`).
 GoRouter createRouter({
   required SessionCubit session,
   String initialLocation = Routes.splash,
@@ -60,13 +60,6 @@ GoRouter createRouter({
           ),
           child: const SetupPage(),
         ),
-      ),
-
-      // Player web join page. Public, no login.
-      GoRoute(
-        path: '/join/:gameId',
-        builder: (_, state) =>
-            JoinPage(gameId: state.pathParameters['gameId']!),
       ),
 
       StatefulShellRoute.indexedStack(

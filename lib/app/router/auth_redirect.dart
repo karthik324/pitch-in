@@ -7,12 +7,9 @@ const _authScreens = {Routes.splash, Routes.signIn, Routes.setup};
 ///
 /// While the session loads, the splash keeps the requested page in `?from=`
 /// so a deep link (e.g. /games/abc) still opens once the organizer is ready.
-/// The player join link is always public. A pure function so every case is
-/// unit-tested.
+/// A pure function so every case is unit-tested.
 String? authRedirect(SessionStatus status, Uri uri) {
   final path = uri.path;
-  if (path.startsWith('/join/')) return null;
-
   switch (status) {
     case SessionStatus.loading:
     case SessionStatus.failed:

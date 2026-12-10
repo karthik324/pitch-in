@@ -661,10 +661,4 @@ void main() {
       expect(find.text('Copy reminder'), findsNothing);
     });
   });
-
-  testWidgets('join link opens for players without signing in', (tester) async {
-    await pumpApp(tester, initialLocation: Routes.join('abc'));
-    expect(find.text('Join game'), findsOneWidget);
-    expect(find.byType(SignInPage), findsNothing);
-  });
 }
