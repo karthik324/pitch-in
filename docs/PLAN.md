@@ -4,7 +4,6 @@
 
 ## 1. Why this project
 
-- **Career goal:** build a portfolio project with **real users**, so the resume can show real numbers (users, groups, games organized) instead of another demo app.
 - **Personal goal:** fix the organizing problems in my own weekly football group.
 - **Learning goal:** learn **Supabase** (new to me) on a real project.
 - **Skills it shows:** Flutter (mobile + web), Supabase backend, algorithms (team balancing), a statistical rating model (Elo), and product thinking.
