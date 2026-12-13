@@ -1,0 +1,289 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../../app/theme/app_theme.dart';
+import '../../../../core/phone/phone_number.dart';
+import '../../../../core/sharing/link_launcher.dart';
+import '../../../../core/widgets/labeled_text_field.dart';
+import '../../../../core/widgets/position_picker.dart';
+import '../../../games/domain/game.dart';
+import '../../domain/players_repository.dart';
+import '../players_cubit.dart';
+import 'player_row.dart';
+import 'rating_picker.dart';
+
+/// Same limit as the database (players.name).
+const kMaxPlayerName = 40;
+
+/// Tapping a player: rating, position, phone. Every change saves at once.
+Future<void> showPlayerSheet(BuildContext context, String playerId) async {
+  final cubit = context.read<PlayersCubit>();
+  final launcher = context.read<LinkLauncher>();
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => BlocProvider.value(
+      value: cubit,
+      child: _PlayerSheet(playerId: playerId, launcher: launcher),
+    ),
+  );
+  // Re-sort once the sheet is closed, so rows don't jump while rating.
+  cubit.resort();
+}
+
+class _PlayerSheet extends StatelessWidget {
+  const _PlayerSheet({required this.playerId, required this.launcher});
+
+  final String playerId;
+  final LinkLauncher launcher;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final cubit = context.read<PlayersCubit>();
+    final p = context.select((PlayersCubit c) => c.state.player(playerId));
+    if (p == null) return const SizedBox.shrink();
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(p.name, style: text.titleLarge),
+            Text(PlayerRow.subtitle(p), style: text.bodySmall),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text('Skill rating', style: text.labelMedium),
+                  ),
+                ),
+                Icon(LucideIcons.lock, size: 14, color: c.inkMuted),
+                const SizedBox(width: 4),
+                Text('Only you see this', style: text.bodySmall),
+              ],
+            ),
+            const SizedBox(height: 8),
+            RatingPicker(
+              value: p.rating,
+              onChanged: (n) => cubit.rate(p.id, n),
+            ),
+            if (p.rating != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => cubit.rate(p.id, null),
+                  child: const Text('Clear rating'),
+                ),
+              )
+            else
+              const SizedBox(height: AppSpacing.blockGap),
+            PositionPicker(
+              selected: p.position,
+              onPicked: (pos) => cubit.setPosition(p.id, pos),
+              label: 'Position',
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Their default when they join. Each game keeps the position '
+              'picked when joining.',
+              style: text.bodySmall,
+            ),
+            if (p.phone != null) ...[
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Icon(LucideIcons.phone, size: 18, color: c.inkMuted),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(p.phone!, style: text.bodyLarge)),
+                  OutlinedButton.icon(
+                    onPressed: () => launcher.openWhatsApp(phone: p.phone!),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, AppSizes.minTouch),
+                    ),
+                    icon: const Icon(LucideIcons.messageCircle, size: 18),
+                    label: const Text('WhatsApp'),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Add": someone the organizer found who didn't use the join link.
+Future<void> showAddPlayerSheet(BuildContext context) {
+  final cubit = context.read<PlayersCubit>();
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) =>
+        BlocProvider.value(value: cubit, child: const _AddPlayerSheet()),
+  );
+}
+
+class _AddPlayerSheet extends StatefulWidget {
+  const _AddPlayerSheet();
+
+  @override
+  State<_AddPlayerSheet> createState() => _AddPlayerSheetState();
+}
+
+class _AddPlayerSheetState extends State<_AddPlayerSheet> {
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  Position? _position;
+  int? _rating;
+  bool _showErrors = false;
+  bool _saving = false;
+  String? _phoneTaken;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  String? get _nameError =>
+      _name.text.trim().isEmpty ? 'Enter their name' : null;
+
+  String? get _phoneError {
+    if (_phoneTaken != null) return _phoneTaken;
+    final t = _phone.text.trim();
+    if (t.isEmpty) return null; // optional
+    return PhoneNumber.parse(t) == null ? 'Enter a valid phone number' : null;
+  }
+
+  Future<void> _submit() async {
+    if (_saving) return;
+    setState(() {
+      _showErrors = true;
+      _error = null;
+    });
+    if (_nameError != null || _phoneError != null) return;
+    setState(() => _saving = true);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final name = _name.text.trim();
+    try {
+      await context.read<PlayersCubit>().add(
+        name: name,
+        phone: PhoneNumber.parse(_phone.text),
+        position: _position,
+        rating: _rating,
+      );
+      navigator.pop();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('$name added')));
+    } on PlayersFailure catch (f) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        switch (f.kind) {
+          case PlayersFailureKind.duplicatePhone:
+            _phoneTaken = 'Someone in your group already has this number';
+          case PlayersFailureKind.network:
+            _error = "Couldn't add them. Check your connection.";
+          case PlayersFailureKind.unknown:
+            _error = "Couldn't add them. Try again.";
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Add a player', style: text.titleLarge),
+              Text(
+                "For someone who won't use the join link.",
+                style: text.bodySmall,
+              ),
+              const SizedBox(height: 16),
+              LabeledTextField(
+                label: 'Name',
+                controller: _name,
+                error: _showErrors ? _nameError : null,
+                onChanged: (_) => setState(() {}),
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(kMaxPlayerName),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.blockGap),
+              LabeledTextField(
+                label: 'Phone number',
+                controller: _phone,
+                hint: '+91 98xxx xxxxx',
+                helper: 'Optional. Links them when they use the join link.',
+                error: _showErrors ? _phoneError : null,
+                onChanged: (_) => setState(() => _phoneTaken = null),
+                keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9+ \-()]')),
+                  LengthLimitingTextInputFormatter(20),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.blockGap),
+              PositionPicker(
+                selected: _position,
+                onPicked: (p) => setState(() => _position = p),
+                label: 'Position',
+              ),
+              const SizedBox(height: AppSpacing.blockGap),
+              Text('Skill rating (optional)', style: text.labelMedium),
+              const SizedBox(height: 8),
+              RatingPicker(
+                value: _rating,
+                onChanged: (n) =>
+                    setState(() => _rating = _rating == n ? null : n),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _error!,
+                    style: text.bodySmall!.copyWith(color: c.danger),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: _saving ? null : _submit,
+                child: _saving
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      )
+                    : const Text('Add player'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

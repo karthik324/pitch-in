@@ -1,0 +1,94 @@
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../games/domain/game.dart';
+import '../domain/group_player.dart';
+import '../domain/players_repository.dart';
+import 'players_mapper.dart';
+
+class SupabasePlayersRepository implements PlayersRepository {
+  SupabasePlayersRepository(this._client, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+
+  final SupabaseClient _client;
+  final DateTime Function() _now;
+
+  static const _select =
+      'id, name, phone, preferred_position, user_id, '
+      'player_ratings(manual_skill), '
+      'participations!participations_player_id_fkey(role, state, '
+      'game:games(date_time))';
+
+  @override
+  Future<List<GroupPlayer>> fetchPlayers(String groupId) => _guard(() async {
+    final rows = await _client
+        .from('players')
+        .select(_select)
+        .eq('group_id', groupId);
+    final now = _now();
+    return [for (final r in rows) PlayersMapper.fromRow(r, now: now)];
+  });
+
+  @override
+  Future<void> setRating(String playerId, int? rating) => _guard(
+    () => _client.from('player_ratings').upsert({
+      'player_id': playerId,
+      'manual_skill': rating,
+    }),
+  );
+
+  @override
+  Future<void> setPosition(String playerId, Position position) => _guard(
+    () => _client
+        .from('players')
+        .update({'preferred_position': position.code})
+        .eq('id', playerId),
+  );
+
+  @override
+  Future<GroupPlayer> addPlayer({
+    required String groupId,
+    required String name,
+    String? phone,
+    Position? position,
+    int? rating,
+  }) => _guard(() async {
+    final row = await _client
+        .from('players')
+        .insert({
+          'group_id': groupId,
+          'name': name,
+          'phone': phone,
+          'preferred_position': position?.code,
+        })
+        .select('id')
+        .single();
+    final id = row['id'] as String;
+    if (rating != null) await setRating(id, rating);
+    return GroupPlayer(
+      id: id,
+      name: name,
+      phone: phone,
+      position: position,
+      rating: rating,
+    );
+  });
+
+  Future<T> _guard<T>(Future<T> Function() run) async {
+    try {
+      return await run();
+    } on PlayersFailure {
+      rethrow;
+    } on PostgrestException catch (e) {
+      debugPrint('Players request failed: ${e.code} ${e.message}');
+      // unique (group_id, phone)
+      if (e.code == '23505') {
+        throw PlayersFailure(PlayersFailureKind.duplicatePhone, e);
+      }
+      throw PlayersFailure(PlayersFailureKind.unknown, e);
+    } catch (e) {
+      debugPrint('Players request failed: $e');
+      throw PlayersFailure(PlayersFailureKind.network, e);
+    }
+  }
+}

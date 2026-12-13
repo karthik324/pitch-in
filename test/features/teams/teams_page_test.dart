@@ -92,6 +92,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('1 player unrated, counted as 5'), findsOneWidget);
+    expect(find.text('Rate players'), findsOneWidget);
     expect(find.text('Tap two players to swap them by hand'), findsOneWidget);
     expect(find.text('Reshuffle'), findsOneWidget);
     expect(find.text('Share lineup'), findsOneWidget);

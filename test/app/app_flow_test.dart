@@ -11,6 +11,7 @@ import 'package:pitch_in/features/games/domain/game.dart';
 
 import '../helpers/fakes.dart';
 import '../helpers/game_builders.dart';
+import '../helpers/players_fakes.dart';
 import '../helpers/teams_fakes.dart';
 
 void main() {
@@ -49,6 +50,7 @@ void main() {
         clipboardService: clipboard,
         gameDetailsRepository: detailsRepo,
         teamsRepository: FakeTeamsRepository(teamsData([rp('a'), rp('b')])),
+        playersRepository: FakePlayersRepository([gp('Arjun', rating: 8)]),
         linkLauncher: launcher,
         initialLocation: initialLocation,
       ),
@@ -136,9 +138,13 @@ void main() {
 
     testWidgets('bottom nav switches between the three tabs', (tester) async {
       await pumpApp(tester, userId: 'u1');
-      await tester.tap(find.text('Players'));
+      await tester.tap(find.text('Players').last);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Players.dc.html'), findsOneWidget);
+      expect(
+        find.text('Ratings are private. Only you can see them.'),
+        findsOneWidget,
+      );
+      expect(find.text('Arjun'), findsOneWidget);
 
       await tester.tap(find.text('Group'));
       await tester.pumpAndSettle();

@@ -115,7 +115,11 @@ class _Teams extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.blockGap),
         ],
-        BalanceCard(split: split, unrated: state.unrated),
+        BalanceCard(
+          split: split,
+          unrated: state.unrated,
+          onRate: () => context.go(Routes.players),
+        ),
         const SizedBox(height: AppSpacing.blockGap),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,

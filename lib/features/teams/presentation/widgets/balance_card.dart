@@ -7,10 +7,18 @@ import '../teams_copy.dart';
 /// "Skill balance": the two totals, a split bar, and the positions line.
 /// Organizer only (shows rating totals).
 class BalanceCard extends StatelessWidget {
-  const BalanceCard({super.key, required this.split, required this.unrated});
+  const BalanceCard({
+    super.key,
+    required this.split,
+    required this.unrated,
+    this.onRate,
+  });
 
   final TeamSplit split;
   final int unrated;
+
+  /// Opens the Players tab to rate the unrated players.
+  final VoidCallback? onRate;
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +30,8 @@ class BalanceCard extends StatelessWidget {
     final notes = [
       TeamsCopy.positions(split),
       if (split.teamA.length != split.teamB.length) 'Blue has one extra player',
-      ?TeamsCopy.unrated(unrated),
     ];
+    final unratedNote = TeamsCopy.unrated(unrated);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -108,6 +116,20 @@ class BalanceCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.inCard),
           for (final n in notes) Text(n, style: text.bodySmall),
+          if (unratedNote != null)
+            Row(
+              children: [
+                Expanded(child: Text(unratedNote, style: text.bodySmall)),
+                if (onRate != null)
+                  TextButton(
+                    onPressed: onRate,
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    child: const Text('Rate players'),
+                  ),
+              ],
+            ),
         ],
       ),
     );
