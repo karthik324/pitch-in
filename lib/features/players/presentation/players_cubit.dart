@@ -1,0 +1,183 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../games/domain/game.dart';
+import '../../group/domain/group_repository.dart';
+import '../domain/group_player.dart';
+import '../domain/players_repository.dart';
+
+enum PlayersStatus { loading, ready, failed }
+
+class PlayersState extends Equatable {
+  const PlayersState({
+    this.status = PlayersStatus.loading,
+    this.group,
+    this.players = const [],
+    this.filter,
+    this.failure,
+    this.failureCount = 0,
+  });
+
+  final PlayersStatus status;
+  final CurrentGroup? group;
+
+  /// Sorted: unrated first, then by rating (see [sortPlayers]).
+  final List<GroupPlayer> players;
+
+  /// Position filter; null = All.
+  final Position? filter;
+
+  /// Last failed save. [failureCount] changes every time, so the page can
+  /// show the same message twice.
+  final PlayersFailureKind? failure;
+  final int failureCount;
+
+  List<GroupPlayer> get visible => filter == null
+      ? players
+      : [
+          for (final p in players)
+            if (p.position == filter) p,
+        ];
+
+  GroupPlayer? player(String id) =>
+      players.where((p) => p.id == id).firstOrNull;
+
+  PlayersState copyWith({
+    PlayersStatus? status,
+    CurrentGroup? group,
+    List<GroupPlayer>? players,
+    Position? Function()? filter,
+    PlayersFailureKind? failure,
+    int? failureCount,
+  }) {
+    return PlayersState(
+      status: status ?? this.status,
+      group: group ?? this.group,
+      players: players ?? this.players,
+      filter: filter != null ? filter() : this.filter,
+      failure: failure ?? this.failure,
+      failureCount: failureCount ?? this.failureCount,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    status,
+    group,
+    players,
+    filter,
+    failure,
+    failureCount,
+  ];
+}
+
+/// Players tab (Players.dc.html): private ratings, positions, adding
+/// players. Changes save straight away and roll back if the save fails.
+class PlayersCubit extends Cubit<PlayersState> {
+  PlayersCubit({
+    required GroupRepository groups,
+    required PlayersRepository players,
+  }) : _groups = groups,
+       _repo = players,
+       super(const PlayersState());
+
+  final GroupRepository _groups;
+  final PlayersRepository _repo;
+
+  Future<void> load() async {
+    if (state.group == null) {
+      emit(state.copyWith(status: PlayersStatus.loading));
+    }
+    try {
+      final group = state.group ?? await _groups.currentGroup();
+      final players = await _repo.fetchPlayers(group.id);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: PlayersStatus.ready,
+          group: group,
+          players: sortPlayers(players),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Players load failed: $e');
+      if (isClosed) return;
+      // A failed pull-to-refresh keeps the list on screen.
+      if (state.status == PlayersStatus.ready) {
+        _fail(PlayersFailureKind.network);
+      } else {
+        emit(state.copyWith(status: PlayersStatus.failed));
+      }
+    }
+  }
+
+  Future<void> refresh() => load();
+
+  void filterBy(Position? position) =>
+      emit(state.copyWith(filter: () => position));
+
+  /// Sets (or with null, clears) a rating. The list keeps its order while
+  /// the sheet is open; it re-sorts on [resort].
+  Future<void> rate(String playerId, int? rating) async {
+    final before = state.player(playerId);
+    if (before == null || before.rating == rating) return;
+    _replace(before.copyWith(rating: () => rating));
+    try {
+      await _repo.setRating(playerId, rating);
+    } on PlayersFailure catch (f) {
+      if (isClosed) return;
+      _replace(before);
+      _fail(f.kind);
+    }
+  }
+
+  Future<void> setPosition(String playerId, Position position) async {
+    final before = state.player(playerId);
+    if (before == null || before.position == position) return;
+    _replace(before.copyWith(position: position));
+    try {
+      await _repo.setPosition(playerId, position);
+    } on PlayersFailure catch (f) {
+      if (isClosed) return;
+      _replace(before);
+      _fail(f.kind);
+    }
+  }
+
+  /// Puts the list back in order (after the player sheet closes, so rows
+  /// don't jump while the organizer is rating).
+  void resort() => emit(state.copyWith(players: sortPlayers(state.players)));
+
+  /// Adds a player. Throws [PlayersFailure] so the add sheet can show the
+  /// error next to the form.
+  Future<void> add({
+    required String name,
+    String? phone,
+    Position? position,
+    int? rating,
+  }) async {
+    final group = state.group;
+    if (group == null) {
+      throw const PlayersFailure(PlayersFailureKind.unknown);
+    }
+    final player = await _repo.addPlayer(
+      groupId: group.id,
+      name: name,
+      phone: phone,
+      position: position,
+      rating: rating,
+    );
+    if (isClosed) return;
+    emit(state.copyWith(players: sortPlayers([...state.players, player])));
+  }
+
+  void _replace(GroupPlayer p) => emit(
+    state.copyWith(
+      players: [for (final x in state.players) x.id == p.id ? p : x],
+    ),
+  );
+
+  void _fail(PlayersFailureKind kind) =>
+      emit(state.copyWith(failure: kind, failureCount: state.failureCount + 1));
+}
