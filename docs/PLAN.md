@@ -119,7 +119,12 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
     .fold(0, (s, g) => s + g);
 ```
 
-**To do:** return the top N splits for random picking, and tune the position penalty weight (currently `2`).
+**Built** in `packages/team_balancer` (`topSplits`, `balance`):
+- Enumerates splits with player 0 fixed on one side (no mirror duplicates); odd counts try both team sizes, so one team gets the extra player.
+- Score = skill gap + 2 × position gap. Players with no position don't count towards positions. Unrated players count as 5.
+- Variety: a random pick from the top 5 splits within 1 point of the best; "Reshuffle" avoids the current split.
+- The app runs it in a background isolate; 22 players take well under a second.
+- Saved teams are kept up to date when players change: a backup who swaps in takes the dropout's spot, newcomers join the smaller team, and the organizer can rebalance.
 
 > **Decision: no LLM for this.** Team balancing is an optimization problem with an exact answer. A simple algorithm is faster, always correct, and runs offline. The "smart" part is the rating system below.
 

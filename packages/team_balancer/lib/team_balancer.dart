@@ -4,4 +4,6 @@
 /// and §6 (Elo). Every rule gets a unit test in `test/`.
 library;
 
+export 'src/balancer.dart';
 export 'src/position.dart';
+export 'src/team_split.dart';

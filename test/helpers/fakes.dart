@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:pitch_in/core/sharing/clipboard_service.dart';
 import 'package:pitch_in/core/sharing/link_launcher.dart';
@@ -207,8 +208,14 @@ class FakeClipboardService implements ClipboardService {
 class FakeShareService implements ShareService {
   final shared = <String>[];
 
+  final images = <String>[];
+
   @override
   Future<void> shareText(String text) async => shared.add(text);
+
+  @override
+  Future<void> shareImage(Uint8List png, {required String fileName}) async =>
+      images.add(fileName);
 }
 
 class FakeLinkLauncher implements LinkLauncher {

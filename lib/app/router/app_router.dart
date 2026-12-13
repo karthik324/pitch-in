@@ -22,6 +22,8 @@ import '../../features/games/presentation/home/home_cubit.dart';
 import '../../features/group/domain/group_repository.dart';
 import '../../features/group/presentation/group_page.dart';
 import '../../features/players/presentation/players_page.dart';
+import '../../features/teams/domain/teams_repository.dart';
+import '../../features/teams/presentation/teams_cubit.dart';
 import '../../features/teams/presentation/teams_page.dart';
 import 'app_shell.dart';
 import 'auth_redirect.dart';
@@ -111,8 +113,16 @@ GoRouter createRouter({
                       GoRoute(
                         path: 'teams',
                         parentNavigatorKey: rootKey,
-                        builder: (_, state) =>
-                            TeamsPage(gameId: state.pathParameters['gameId']!),
+                        builder: (context, state) {
+                          final id = state.pathParameters['gameId']!;
+                          return BlocProvider(
+                            create: (_) => TeamsCubit(
+                              gameId: id,
+                              repository: context.read<TeamsRepository>(),
+                            )..load(),
+                            child: TeamsPage(gameId: id),
+                          );
+                        },
                       ),
                     ],
                   ),
