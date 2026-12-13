@@ -11,6 +11,7 @@ import '../features/auth/presentation/session/session_cubit.dart';
 import '../features/games/domain/game_details_repository.dart';
 import '../features/games/domain/games_repository.dart';
 import '../features/group/domain/group_repository.dart';
+import '../features/teams/domain/teams_repository.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
 import 'theme/app_theme.dart';
@@ -23,6 +24,7 @@ class PitchInApp extends StatefulWidget {
     required this.groupRepository,
     required this.gamesRepository,
     required this.gameDetailsRepository,
+    required this.teamsRepository,
     this.shareService = const SystemShareService(),
     this.clipboardService = const SystemClipboardService(),
     this.linkLauncher = const SystemLinkLauncher(),
@@ -34,6 +36,7 @@ class PitchInApp extends StatefulWidget {
   final GroupRepository groupRepository;
   final GamesRepository gamesRepository;
   final GameDetailsRepository gameDetailsRepository;
+  final TeamsRepository teamsRepository;
   final ShareService shareService;
   final ClipboardService clipboardService;
   final LinkLauncher linkLauncher;
@@ -82,6 +85,9 @@ class _PitchInAppState extends State<PitchInApp> {
           value: widget.gameDetailsRepository,
         ),
         RepositoryProvider<LinkLauncher>.value(value: widget.linkLauncher),
+        RepositoryProvider<TeamsRepository>.value(
+          value: widget.teamsRepository,
+        ),
       ],
       child: BlocProvider.value(
         value: _session,

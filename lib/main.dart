@@ -10,6 +10,7 @@ import 'features/auth/data/supabase_organizer_repository.dart';
 import 'features/games/data/supabase_game_details_repository.dart';
 import 'features/games/data/supabase_games_repository.dart';
 import 'features/group/data/supabase_group_repository.dart';
+import 'features/teams/data/supabase_teams_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +30,7 @@ Future<void> main() async {
       groupRepository: SupabaseGroupRepository(supabase),
       gamesRepository: SupabaseGamesRepository(supabase),
       gameDetailsRepository: SupabaseGameDetailsRepository(supabase),
+      teamsRepository: SupabaseTeamsRepository(supabase),
     ),
   );
 }

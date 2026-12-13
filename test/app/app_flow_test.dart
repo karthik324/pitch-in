@@ -11,6 +11,7 @@ import 'package:pitch_in/features/games/domain/game.dart';
 
 import '../helpers/fakes.dart';
 import '../helpers/game_builders.dart';
+import '../helpers/teams_fakes.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,6 +48,7 @@ void main() {
         shareService: share,
         clipboardService: clipboard,
         gameDetailsRepository: detailsRepo,
+        teamsRepository: FakeTeamsRepository(teamsData([rp('a'), rp('b')])),
         linkLauncher: launcher,
         initialLocation: initialLocation,
       ),
@@ -303,9 +305,11 @@ void main() {
       await openHome(tester, [game(at: soon, people: mockupPeople())]);
       await tester.tap(find.text('Make teams'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Teams.dc.html'), findsOneWidget);
+      expect(find.text('Balanced teams'), findsOneWidget);
+      // The teams fake has 2 players.
+      expect(find.textContaining('at least 4 players'), findsOneWidget);
 
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Back to game'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Payments'));
       await tester.pumpAndSettle();

@@ -51,4 +51,28 @@ abstract final class GameMessages {
   /// For the group chat after a swap (PLAN.md §4.6).
   static String backupIn({required String dropped, required String joined}) =>
       '🔁 $dropped dropped out, $joined is in from the backups.';
+
+  /// Text version of the lineup (PLAN.md §4.6). Names and positions only,
+  /// never ratings.
+  static String teams({
+    required DateTime kickoff,
+    required String turf,
+    required List<(String name, Position? position)> blue,
+    required List<(String name, Position? position)> white,
+    List<String> backups = const [],
+    required DateTime now,
+  }) {
+    String line((String, Position?) p) =>
+        p.$2 == null ? '• ${p.$1}' : '• ${p.$1} (${p.$2!.code})';
+    return [
+      '⚽ Teams · ${formatKickoff(kickoff, now: now)} · $turf',
+      '',
+      '🔵 Team Blue',
+      ...blue.map(line),
+      '',
+      '⚪ Team White',
+      ...white.map(line),
+      if (backups.isNotEmpty) ...['', 'Backups: ${backups.join(', ')}'],
+    ].join('\n');
+  }
 }
