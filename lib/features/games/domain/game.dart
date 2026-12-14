@@ -11,6 +11,10 @@ enum ParticipationState { active, dropped, replaced }
 
 enum PaymentStatus { unpaid, claimed, confirmed, notOwed }
 
+/// A dropout this close to kickoff is flagged as late (PLAN.md §4.3). Must
+/// match the database (`interval '12 hours'` in the drop-out RPCs).
+const kLateDropoutWindow = Duration(hours: 12);
+
 /// Amounts are kept in paise so totals never pick up floating-point errors.
 typedef Paise = int;
 

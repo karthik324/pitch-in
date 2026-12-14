@@ -70,9 +70,9 @@ class JoinGame extends Equatable {
       status == GameStatus.settled ||
       !now.isBefore(dateTime);
 
-  /// Within 12 hours of kickoff a dropout is flagged as late (PLAN.md §4.3).
+  /// Within [kLateDropoutWindow] of kickoff a dropout is flagged as late.
   bool isMatchDay(DateTime now) =>
-      dateTime.difference(now) < const Duration(hours: 12);
+      dateTime.difference(now) < kLateDropoutWindow;
 
   @override
   List<Object?> get props => [

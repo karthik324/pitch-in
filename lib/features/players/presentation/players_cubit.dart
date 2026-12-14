@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -80,10 +82,26 @@ class PlayersCubit extends Cubit<PlayersState> {
     required PlayersRepository players,
   }) : _groups = groups,
        _repo = players,
-       super(const PlayersState());
+       super(const PlayersState()) {
+    // The header shows the group name; keep it current after a rename in
+    // the Group tab.
+    _renamed = groups.renamed.listen((r) {
+      final g = state.group;
+      if (g != null && g.id == r.groupId) {
+        emit(state.copyWith(group: g.copyWith(name: r.name)));
+      }
+    });
+  }
 
   final GroupRepository _groups;
   final PlayersRepository _repo;
+  late final StreamSubscription<void> _renamed;
+
+  @override
+  Future<void> close() {
+    _renamed.cancel();
+    return super.close();
+  }
 
   Future<void> load() async {
     if (state.group == null) {

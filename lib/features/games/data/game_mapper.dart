@@ -40,6 +40,23 @@ abstract final class GameMapper {
     );
   }
 
+  /// [GroupDefaults] → groups.default_* (the reverse of [defaultsFromRow]).
+  /// Unset fields become null, which clears them.
+  static Map<String, dynamic> defaultsToRow(GroupDefaults d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final k = d.kickoff;
+    final turf = d.turf?.trim();
+    return {
+      'default_turf': turf == null || turf.isEmpty ? null : turf,
+      'default_kickoff_day': d.weekday == null ? null : d.weekday! % 7,
+      'default_kickoff_time': k == null
+          ? null
+          : '${two(k.hour)}:${two(k.minute)}:00',
+      'default_players_per_side': d.playersPerSide,
+      'default_cost': d.costRupees,
+    };
+  }
+
   /// numeric(10,2) arrives as a JSON number (or string): 171.43 → 17143.
   static int toPaise(Object? value) => switch (value) {
     final num n => (n * 100).round(),

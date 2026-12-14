@@ -20,6 +20,7 @@ import '../../features/games/domain/games_repository.dart';
 import '../../features/games/presentation/games_home_page.dart';
 import '../../features/games/presentation/home/home_cubit.dart';
 import '../../features/group/domain/group_repository.dart';
+import '../../features/group/presentation/group_cubit.dart';
 import '../../features/group/presentation/group_page.dart';
 import '../../features/players/domain/players_repository.dart';
 import '../../features/players/presentation/players_cubit.dart';
@@ -148,7 +149,14 @@ GoRouter createRouter({
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: Routes.group, builder: (_, _) => const GroupPage()),
+              GoRoute(
+                path: Routes.group,
+                builder: (context, _) => BlocProvider(
+                  create: (_) =>
+                      GroupCubit(context.read<GroupRepository>())..load(),
+                  child: const GroupPage(),
+                ),
+              ),
             ],
           ),
         ],
