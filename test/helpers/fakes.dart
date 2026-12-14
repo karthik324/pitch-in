@@ -12,6 +12,7 @@ import 'package:pitch_in/features/games/domain/game_details_repository.dart';
 import 'package:pitch_in/features/games/domain/games_repository.dart';
 import 'package:pitch_in/features/games/domain/new_game.dart';
 import 'package:pitch_in/features/group/domain/group_repository.dart';
+import 'package:pitch_in/features/group/domain/group_settings.dart';
 
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({String? initialUserId}) : _userId = initialUserId;
@@ -116,11 +117,45 @@ class FakeGroupRepository implements GroupRepository {
   CurrentGroup group;
   Object? error;
 
+  GroupSettings? settings;
+  Object? settingsError;
+
+  /// Thrown by [rename] and [saveDefaults] when set.
+  GroupFailure? saveFailure;
+  final renames = <String>[];
+  final savedDefaults = <GroupDefaults>[];
+  final _renamed =
+      StreamController<({String groupId, String name})>.broadcast();
+
   @override
   Future<CurrentGroup> currentGroup() async {
     if (error != null) throw error!;
     return group;
   }
+
+  @override
+  Future<GroupSettings> fetchSettings(String groupId) async {
+    if (settingsError != null) throw settingsError!;
+    return settings ??
+        GroupSettings(id: groupId, name: group.name, playerCount: 0);
+  }
+
+  @override
+  Future<void> rename(String groupId, String name) async {
+    renames.add(name);
+    if (saveFailure != null) throw saveFailure!;
+    group = group.copyWith(name: name);
+    _renamed.add((groupId: groupId, name: name));
+  }
+
+  @override
+  Future<void> saveDefaults(String groupId, GroupDefaults defaults) async {
+    savedDefaults.add(defaults);
+    if (saveFailure != null) throw saveFailure!;
+  }
+
+  @override
+  Stream<({String groupId, String name})> get renamed => _renamed.stream;
 }
 
 class FakeGamesRepository implements GamesRepository {

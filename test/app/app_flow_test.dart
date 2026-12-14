@@ -148,7 +148,32 @@ void main() {
 
       await tester.tap(find.text('Group'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Group.dc.html'), findsOneWidget);
+      expect(find.text('GAME DEFAULTS'), findsOneWidget);
+      expect(find.text('Sunday Ballers'), findsOneWidget);
+    });
+
+    testWidgets('Group → Sign out asks first, then goes to sign in', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester, userId: 'u1');
+      await tester.tap(find.text('Group'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sign out?'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SignInPage), findsNothing);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Sign out'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SignInPage), findsOneWidget);
     });
 
     testWidgets('game details is full screen over the shell', (tester) async {
