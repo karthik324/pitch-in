@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../players/data/rated_games_query.dart';
+import '../../players/domain/results_ratings.dart';
 import '../domain/teams_data.dart';
 import '../domain/teams_repository.dart';
 import 'teams_mapper.dart';
@@ -12,7 +14,7 @@ class SupabaseTeamsRepository implements TeamsRepository {
   final SupabaseClient _client;
 
   static const _select =
-      'id, turf, date_time, status, '
+      'id, group_id, turf, date_time, status, '
       'participations(player_id, role, state, position, joined_at, '
       'backup_order, replaced_by, '
       'player:players!participations_player_id_fkey(name, '
@@ -26,7 +28,21 @@ class SupabaseTeamsRepository implements TeamsRepository {
         .select(_select)
         .eq('id', gameId)
         .maybeSingle();
-    return row == null ? null : TeamsMapper.fromRow(row);
+    if (row == null) return null;
+    final groupId = row['group_id'] as String;
+    final (games, manual) = await (
+      RatedGamesQuery.fetch(_client, groupId),
+      RatedGamesQuery.manualRatings(_client, groupId),
+    ).wait;
+    return TeamsMapper.fromRow(
+      row,
+      // Only earlier games: this game's own result never shapes its teams.
+      elo: resultsRatings(
+        games,
+        manual: manual,
+        before: DateTime.parse(row['date_time'] as String),
+      ),
+    );
   }
 
   @override

@@ -109,6 +109,7 @@ class Game extends Equatable {
     required this.status,
     this.participations = const [],
     this.result,
+    this.hasTeams = false,
   });
 
   final String id;
@@ -125,6 +126,10 @@ class Game extends Equatable {
   final List<Participation> participations;
   final GameResult? result;
 
+  /// Teams were saved for this game. Only then does a result change
+  /// results-based ratings (PLAN.md §6). Loaded by game details only.
+  final bool hasTeams;
+
   /// 14 slots → 7 (shown as "7-a-side").
   int get playersPerSide => slots ~/ 2;
 
@@ -139,5 +144,6 @@ class Game extends Equatable {
     status,
     participations,
     result,
+    hasTeams,
   ];
 }

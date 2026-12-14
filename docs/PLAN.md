@@ -144,6 +144,14 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 
 **Visibility:** Elo ratings are **organizer-only**, just like the manual ratings.
 
+**Built** in `packages/team_balancer` (`replayElo`) and the app:
+- The organizer enters the score from game details once the game has kicked off (Enter / Edit / Remove result). Saving marks the game `played`.
+- 1–10 maps linearly onto 800–1200; unrated players start at 5. K = 32, with the World Football Elo margin rule (2 goals ×1.5, 3 goals ×1.75, +⅛ per extra goal).
+- Ratings aren't stored: they're replayed from every game with saved teams and a score, oldest first, starting from the current manual ratings. Correcting or removing an old score just works; changing a manual rating shifts that player's history by the same amount. `player_ratings.elo_rating` stays unused.
+- A game with a score but no saved teams is recorded but changes no ratings.
+- Teams use a player's results-based rating once they have 3 rated games (only games before this one count), otherwise the manual rating.
+- The Players sheet shows it: "From results: 7.6 · ▲0.4 last game", with the game count.
+
 **Later upgrade:** TrueSkill, which also tracks how *certain* each rating is and handles new players better.
 
 ## 7. Later features (after the MVP)

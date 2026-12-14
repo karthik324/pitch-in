@@ -19,7 +19,7 @@ class SupabaseGameDetailsRepository implements GameDetailsRepository {
       'joined_at, backup_order, dropped_at, late_dropout, replaced_by, '
       'player:players!participations_player_id_fkey(name, phone, user_id), '
       'replacement:players!participations_replaced_by_fkey(name)), '
-      'results(score_a, score_b)';
+      'results(score_a, score_b), teams(game_id)';
 
   @override
   Future<Game?> fetchGame(String gameId) async {
@@ -95,6 +95,45 @@ class SupabaseGameDetailsRepository implements GameDetailsRepository {
       'swap_in_backup',
       params: {'p_dropped_id': droppedId, 'p_backup_id': backupId},
     );
+  }
+
+  @override
+  Future<void> saveResult(
+    String gameId, {
+    required int blue,
+    required int white,
+  }) async {
+    await _client.from('results').upsert({
+      'game_id': gameId,
+      'score_a': blue,
+      'score_b': white,
+    });
+    // Settled games stay settled.
+    await _client
+        .from('games')
+        .update({'status': 'played'})
+        .eq('id', gameId)
+        .inFilter('status', ['open', 'full', 'teams_made']);
+  }
+
+  @override
+  Future<void> removeResult(String gameId) async {
+    await _client.from('results').delete().eq('game_id', gameId);
+    final g = await _client
+        .from('games')
+        .select('slots, status, teams(game_id), participations(role, state)')
+        .eq('id', gameId)
+        .single();
+    if (g['status'] != 'played') return;
+    final confirmed = ((g['participations'] as List?) ?? const [])
+        .where((p) => p['role'] == 'confirmed' && p['state'] == 'active')
+        .length;
+    final status = g['teams'] != null
+        ? 'teams_made'
+        : confirmed >= (g['slots'] as num)
+        ? 'full'
+        : 'open';
+    await _client.from('games').update({'status': status}).eq('id', gameId);
   }
 
   @override

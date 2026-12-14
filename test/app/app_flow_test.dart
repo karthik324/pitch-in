@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pitch_in/app/app.dart';
 import 'package:pitch_in/app/router/routes.dart';
 import 'package:pitch_in/features/auth/domain/auth_failure.dart';
@@ -589,6 +590,119 @@ void main() {
         detailsGame: g,
       );
     }
+
+    testWidgets('before kickoff the footer still says Make teams', (
+      tester,
+    ) async {
+      await openDetails(
+        tester,
+        game(at: DateTime.now().add(const Duration(hours: 5))),
+      );
+      expect(find.text('Make teams'), findsOneWidget);
+      expect(find.text('Enter result'), findsNothing);
+    });
+
+    testWidgets('after kickoff: enter, edit and remove the result', (
+      tester,
+    ) async {
+      await openDetails(
+        tester,
+        game(
+          at: DateTime.now().subtract(const Duration(hours: 2)),
+          status: GameStatus.teamsMade,
+          hasTeams: true,
+        ),
+      );
+      expect(find.text('Make teams'), findsNothing);
+      await tester.tap(find.text('Enter result'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Updates everyone’s results-based rating.'),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('One less for Blue'), findsOneWidget);
+      // Can't go below zero.
+      expect(
+        tester
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, LucideIcons.minus).first,
+            )
+            .onPressed,
+        isNull,
+      );
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.byTooltip('One more for Blue'));
+      }
+      await tester.tap(find.byTooltip('One more for White'));
+      await tester.tap(find.byTooltip('One more for White'));
+      await tester.pump();
+      await tester.tap(find.text('Save result'));
+      await tester.pumpAndSettle();
+
+      expect(detailsRepo.results, [(3, 2)]);
+      expect(detailsRepo.game!.status, GameStatus.played);
+      expect(find.text('Result saved'), findsOneWidget);
+      expect(find.text('3 – 2'), findsOneWidget);
+      expect(find.text('Blue won'), findsOneWidget);
+
+      // Edit (once the snackbar is gone): the sheet opens on the saved score.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit result'));
+      await tester.pumpAndSettle();
+      expect(find.text('3'), findsOneWidget);
+      await tester.tap(find.byTooltip('One less for Blue'));
+      await tester.pump();
+      await tester.tap(find.text('Save result'));
+      await tester.pumpAndSettle();
+      expect(detailsRepo.results.last, (2, 2));
+      expect(find.text('Draw'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit result'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove result'));
+      await tester.pumpAndSettle();
+      expect(detailsRepo.results.last, isNull);
+      expect(detailsRepo.game!.status, GameStatus.teamsMade);
+      expect(find.text('Enter result'), findsOneWidget);
+      expect(find.text('2 – 2'), findsNothing);
+    });
+
+    testWidgets('result without saved teams: recorded, ratings unchanged', (
+      tester,
+    ) async {
+      await openDetails(
+        tester,
+        game(at: DateTime.now().subtract(const Duration(hours: 2))),
+      );
+      await tester.tap(find.text('Enter result'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('No teams were saved for this game'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed save keeps the sheet open with a message', (
+      tester,
+    ) async {
+      await openDetails(
+        tester,
+        game(at: DateTime.now().subtract(const Duration(hours: 2))),
+      );
+      detailsRepo.writeError = Exception('offline');
+      await tester.tap(find.text('Enter result'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save result'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text("Couldn't save. Check your connection."),
+        findsOneWidget,
+      );
+      expect(find.text('Save result'), findsOneWidget);
+    });
 
     testWidgets('players tab matches the mockup', (tester) async {
       await openDetails(tester, mockupGame());
