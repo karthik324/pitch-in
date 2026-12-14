@@ -136,6 +136,22 @@ class GameDetailsCubit extends Cubit<GameDetailsState> {
     }
   }
 
+  /// The score can be entered once the game has kicked off.
+  bool get canEnterResult {
+    final g = state.game;
+    return g != null && !_clock().isBefore(g.dateTime);
+  }
+
+  Future<bool> saveResult({required int blue, required int white}) => _write(
+    _resultKey,
+    () => _repo.saveResult(gameId, blue: blue, white: white),
+  );
+
+  Future<bool> removeResult() =>
+      _write(_resultKey, () => _repo.removeResult(gameId));
+
+  static const _resultKey = 'result';
+
   /// Confirm an "I've paid" claim, or mark paid directly (cash).
   Future<bool> markPaid(Participation p) =>
       _write(p.id, () => _repo.setPaymentStatus(p.id, PaymentStatus.confirmed));

@@ -44,6 +44,9 @@ abstract final class TeamsCopy {
   };
 
   /// Totals like "43.5" / "43".
-  static String skill(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+  static String skill(double v) {
+    // Results-based skills have long decimals: show one place at most.
+    final r = (v * 10).round() / 10;
+    return r == r.roundToDouble() ? r.toStringAsFixed(0) : r.toStringAsFixed(1);
+  }
 }

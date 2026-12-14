@@ -8,6 +8,7 @@ import '../../games/domain/game.dart';
 import '../../group/domain/group_repository.dart';
 import '../domain/group_player.dart';
 import '../domain/players_repository.dart';
+import '../domain/results_ratings.dart';
 
 enum PlayersStatus { loading, ready, failed }
 
@@ -19,6 +20,8 @@ class PlayersState extends Equatable {
     this.filter,
     this.failure,
     this.failureCount = 0,
+    this.ratedGames = const [],
+    this.elo = const {},
   });
 
   final PlayersStatus status;
@@ -34,6 +37,13 @@ class PlayersState extends Equatable {
   /// show the same message twice.
   final PlayersFailureKind? failure;
   final int failureCount;
+
+  /// The group's games with teams and a score.
+  final List<RatedGame> ratedGames;
+
+  /// Results-based ratings by player id, replayed from [ratedGames] and
+  /// the current manual ratings (so a rating change shows at once).
+  final Map<String, EloRating> elo;
 
   List<GroupPlayer> get visible => filter == null
       ? players
@@ -52,7 +62,11 @@ class PlayersState extends Equatable {
     Position? Function()? filter,
     PlayersFailureKind? failure,
     int? failureCount,
+    List<RatedGame>? ratedGames,
   }) {
+    final nextPlayers = players ?? this.players;
+    final nextGames = ratedGames ?? this.ratedGames;
+    final recompute = players != null || ratedGames != null;
     return PlayersState(
       status: status ?? this.status,
       group: group ?? this.group,
@@ -60,8 +74,23 @@ class PlayersState extends Equatable {
       filter: filter != null ? filter() : this.filter,
       failure: failure ?? this.failure,
       failureCount: failureCount ?? this.failureCount,
+      ratedGames: nextGames,
+      elo: recompute ? _elo(nextGames, nextPlayers) : elo,
     );
   }
+
+  static Map<String, EloRating> _elo(
+    List<RatedGame> games,
+    List<GroupPlayer> players,
+  ) => games.isEmpty
+      ? const {}
+      : resultsRatings(
+          games,
+          manual: {
+            for (final p in players)
+              if (p.rating != null) p.id: p.rating!.toDouble(),
+          },
+        );
 
   @override
   List<Object?> get props => [
@@ -71,6 +100,8 @@ class PlayersState extends Equatable {
     filter,
     failure,
     failureCount,
+    ratedGames,
+    elo,
   ];
 }
 
@@ -109,13 +140,17 @@ class PlayersCubit extends Cubit<PlayersState> {
     }
     try {
       final group = state.group ?? await _groups.currentGroup();
-      final players = await _repo.fetchPlayers(group.id);
+      final (players, games) = await (
+        _repo.fetchPlayers(group.id),
+        _repo.fetchRatedGames(group.id),
+      ).wait;
       if (isClosed) return;
       emit(
         state.copyWith(
           status: PlayersStatus.ready,
           group: group,
           players: sortPlayers(players),
+          ratedGames: games,
         ),
       );
     } catch (e) {

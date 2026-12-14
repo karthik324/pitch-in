@@ -288,7 +288,54 @@ class FakeGameDetailsRepository implements GameDetailsRepository {
       sharePerPerson: game!.sharePerPerson,
       status: game!.status,
       result: game!.result,
+      hasTeams: game!.hasTeams,
       participations: [for (final p in _ps) p.id == old.id ? updated : p],
+    );
+  }
+
+  void _setResult(GameResult? result, GameStatus status) {
+    final g = game!;
+    game = Game(
+      id: g.id,
+      turf: g.turf,
+      dateTime: g.dateTime,
+      totalCost: g.totalCost,
+      slots: g.slots,
+      sharePerPerson: g.sharePerPerson,
+      status: status,
+      result: result,
+      hasTeams: g.hasTeams,
+      participations: g.participations,
+    );
+  }
+
+  final results = <(int, int)?>[];
+
+  @override
+  Future<void> saveResult(
+    String gameId, {
+    required int blue,
+    required int white,
+  }) async {
+    if (writeError != null) throw writeError!;
+    results.add((blue, white));
+    _setResult(
+      GameResult(scoreA: blue, scoreB: white),
+      game!.status == GameStatus.settled
+          ? GameStatus.settled
+          : GameStatus.played,
+    );
+  }
+
+  @override
+  Future<void> removeResult(String gameId) async {
+    if (writeError != null) throw writeError!;
+    results.add(null);
+    _setResult(
+      null,
+      game!.status == GameStatus.played
+          ? (game!.hasTeams ? GameStatus.teamsMade : GameStatus.open)
+          : game!.status,
     );
   }
 

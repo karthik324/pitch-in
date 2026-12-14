@@ -4,7 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../games/domain/game.dart';
 import '../domain/group_player.dart';
 import '../domain/players_repository.dart';
+import '../domain/results_ratings.dart';
 import 'players_mapper.dart';
+import 'rated_games_query.dart';
 
 class SupabasePlayersRepository implements PlayersRepository {
   SupabasePlayersRepository(this._client, {DateTime Function()? now})
@@ -28,6 +30,10 @@ class SupabasePlayersRepository implements PlayersRepository {
     final now = _now();
     return [for (final r in rows) PlayersMapper.fromRow(r, now: now)];
   });
+
+  @override
+  Future<List<RatedGame>> fetchRatedGames(String groupId) =>
+      _guard(() => RatedGamesQuery.fetch(_client, groupId));
 
   @override
   Future<void> setRating(String playerId, int? rating) => _guard(

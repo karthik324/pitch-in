@@ -18,6 +18,11 @@ abstract final class GameMapper {
         for (final p in parts.cast<Map<String, dynamic>>()) _participation(p),
       ],
       result: _result(row['results']),
+      hasTeams: switch (row['teams']) {
+        Map() => true,
+        final List l => l.isNotEmpty,
+        _ => false,
+      },
     );
   }
 

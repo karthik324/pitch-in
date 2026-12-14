@@ -18,6 +18,16 @@ abstract interface class GameDetailsRepository {
   /// `swap_in_backup`).
   Future<void> swapIn({required String droppedId, required String backupId});
 
+  /// Saves or corrects the score (Blue = team A) and marks the game played.
+  Future<void> saveResult(
+    String gameId, {
+    required int blue,
+    required int white,
+  });
+
+  /// Removes the score; the game goes back to teams made (or open / full).
+  Future<void> removeResult(String gameId);
+
   /// Drops a player out on their behalf (they told the organizer directly).
   /// Same rules as the join page: late flag, automatic swap with exactly
   /// one backup, the dropout owes unless replaced.

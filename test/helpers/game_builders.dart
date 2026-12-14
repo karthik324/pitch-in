@@ -47,6 +47,7 @@ Game game({
   GameStatus status = GameStatus.open,
   List<Participation> people = const [],
   GameResult? result,
+  bool hasTeams = false,
 }) => Game(
   id: id,
   turf: turf,
@@ -58,6 +59,7 @@ Game game({
   status: status,
   participations: people,
   result: result,
+  hasTeams: hasTeams,
 );
 
 /// The mockup's next game: 12 of 14 in, 2 backups, 8 paid, 4 unpaid.

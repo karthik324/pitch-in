@@ -63,7 +63,9 @@ class RosterPlayer extends Equatable {
   final String name;
   final Position? position;
 
-  /// The organizer's private 1–10 rating; null if not rated yet.
+  /// The 1–10 skill used for balancing: results-based once the player has
+  /// enough games (PLAN.md §6), otherwise the organizer's private rating.
+  /// Null if neither exists yet.
   final double? skill;
 
   @override

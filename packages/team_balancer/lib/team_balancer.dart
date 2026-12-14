@@ -5,5 +5,6 @@
 library;
 
 export 'src/balancer.dart';
+export 'src/elo.dart';
 export 'src/position.dart';
 export 'src/team_split.dart';

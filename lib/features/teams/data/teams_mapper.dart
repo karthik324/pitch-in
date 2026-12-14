@@ -1,11 +1,18 @@
 import '../../games/data/game_mapper.dart';
 import '../../games/domain/game.dart';
+import '../../players/domain/results_ratings.dart';
 import '../domain/teams_data.dart';
 
 /// Postgres row → [TeamsData]. Kept apart from the repository so it's
 /// unit-tested without a client.
 abstract final class TeamsMapper {
-  static TeamsData fromRow(Map<String, dynamic> row) {
+  /// [elo]: results-based ratings from games before this one. A player
+  /// with [kEloMinGames] or more is balanced on that instead of the manual
+  /// rating.
+  static TeamsData fromRow(
+    Map<String, dynamic> row, {
+    Map<String, EloRating> elo = const {},
+  }) {
     final parts = ((row['participations'] as List?) ?? const [])
         .cast<Map<String, dynamic>>();
 
@@ -40,7 +47,10 @@ abstract final class TeamsMapper {
             position: p['position'] is String
                 ? Position.fromCode(p['position'] as String)
                 : null,
-            skill: _skill(p['player']),
+            skill: balanceSkill(
+              manual: _skill(p['player']),
+              elo: elo[p['player_id']],
+            ),
           ),
       ],
       backups: [for (final p in backups) nameOf(p)],

@@ -9,6 +9,7 @@ import '../../../core/formatting/formatters.dart';
 import 'details/game_details_cubit.dart';
 import 'details/widgets/payments_tab.dart';
 import 'details/widgets/players_tab.dart';
+import 'details/widgets/result_sheet.dart';
 import 'details/widgets/sheets.dart';
 
 /// Game details: players, backups, payments. Design:
@@ -83,6 +84,11 @@ class GameDetailsPage extends StatelessWidget {
                   onSelect: cubit.selectTab,
                   onTeams: () => context.push(Routes.teams(gameId)),
                 ),
+                if (game!.result != null)
+                  _ResultStrip(
+                    blue: game.result!.scoreA,
+                    white: game.result!.scoreB,
+                  ),
                 Expanded(
                   child: state.tab == GameDetailsTab.players
                       ? PlayersTab(details: details!, busy: state.busy)
@@ -103,6 +109,20 @@ class GameDetailsPage extends StatelessWidget {
                     }
                   },
                   onTeams: () => context.push(Routes.teams(gameId)),
+                  // After kickoff the main action is the score.
+                  result: cubit.canEnterResult
+                      ? (
+                          label: game.result == null
+                              ? 'Enter result'
+                              : 'Edit result',
+                          onTap: () async {
+                            final done = await showResultSheet(context);
+                            if (context.mounted && done != null) {
+                              showSnack(context, done);
+                            }
+                          },
+                        )
+                      : null,
                 ),
               ],
             ),
@@ -193,12 +213,16 @@ class _Footer extends StatelessWidget {
     required this.nobodyYet,
     required this.onReminder,
     required this.onTeams,
+    this.result,
   });
 
   final bool everyonePaid;
   final bool nobodyYet;
   final VoidCallback onReminder;
   final VoidCallback onTeams;
+
+  /// Replaces Make teams once the game has kicked off.
+  final ({String label, VoidCallback onTap})? result;
 
   @override
   Widget build(BuildContext context) {
@@ -238,16 +262,63 @@ class _Footer extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: FilledButton(
-              onPressed: onTeams,
+              onPressed: result?.onTap ?? onTeams,
               style: FilledButton.styleFrom(
                 minimumSize: size,
                 shape: shape,
                 textStyle: Theme.of(context).textTheme.labelLarge,
               ),
-              child: const Text('Make teams'),
+              child: Text(result?.label ?? 'Make teams'),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Blue 3 – 2 White" under the tabs once a result is in.
+class _ResultStrip extends StatelessWidget {
+  const _ResultStrip({required this.blue, required this.white});
+
+  final int blue;
+  final int white;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final winner = blue == white
+        ? 'Draw'
+        : blue > white
+        ? 'Blue won'
+        : 'White won';
+    return Semantics(
+      container: true,
+      label: 'Result: Blue $blue, White $white. $winner',
+      excludeSemantics: true,
+      child: Container(
+        width: double.infinity,
+        color: c.tint,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screen,
+          vertical: 10,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('Blue', style: text.titleSmall),
+            const SizedBox(width: 10),
+            Text(
+              '$blue – $white',
+              style: AppTypography.number(20).copyWith(color: c.ink),
+            ),
+            const SizedBox(width: 10),
+            Text('White', style: text.titleSmall),
+            const SizedBox(width: 12),
+            Text(winner, style: text.bodySmall),
+          ],
+        ),
       ),
     );
   }

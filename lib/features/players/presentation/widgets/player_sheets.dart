@@ -10,6 +10,7 @@ import '../../../../core/widgets/labeled_text_field.dart';
 import '../../../../core/widgets/position_picker.dart';
 import '../../../games/domain/game.dart';
 import '../../domain/players_repository.dart';
+import '../../domain/results_ratings.dart';
 import '../players_cubit.dart';
 import 'player_row.dart';
 import 'rating_picker.dart';
@@ -45,6 +46,7 @@ class _PlayerSheet extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final cubit = context.read<PlayersCubit>();
     final p = context.select((PlayersCubit c) => c.state.player(playerId));
+    final elo = context.select((PlayersCubit c) => c.state.elo[playerId]);
     if (p == null) return const SizedBox.shrink();
 
     return SafeArea(
@@ -84,6 +86,10 @@ class _PlayerSheet extends StatelessWidget {
               )
             else
               const SizedBox(height: AppSpacing.blockGap),
+            if (elo != null) ...[
+              ResultsRatingNote(elo: elo),
+              const SizedBox(height: AppSpacing.blockGap),
+            ],
             PositionPicker(
               selected: p.position,
               onPicked: (pos) => cubit.setPosition(p.id, pos),
@@ -283,6 +289,56 @@ class _AddPlayerSheetState extends State<_AddPlayerSheet> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "From results: 7.6 · ▲0.4 last game" (PLAN.md §6).
+class ResultsRatingNote extends StatelessWidget {
+  const ResultsRatingNote({super.key, required this.elo});
+
+  final EloRating elo;
+
+  static String line(EloRating e) {
+    final change = e.lastSkillChange;
+    final arrow = change >= 0 ? '▲' : '▼';
+    return 'From results: ${e.skill.toStringAsFixed(1)} · '
+        '$arrow${change.abs().toStringAsFixed(1)} last game';
+  }
+
+  static String note(EloRating e) {
+    final games = '${e.games} ${e.games == 1 ? 'game' : 'games'}';
+    return e.established
+        ? '$games. Teams use this instead of your rating.'
+        : '$games. Teams use it after $kEloMinGames; until then, your rating.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: c.tint,
+        borderRadius: BorderRadius.circular(AppRadius.input),
+      ),
+      child: Row(
+        children: [
+          Icon(LucideIcons.trendingUp, size: 18, color: c.brand),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(line(elo), style: text.titleSmall),
+                const SizedBox(height: 2),
+                Text(note(elo), style: text.bodySmall),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
