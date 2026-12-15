@@ -38,6 +38,7 @@ void main() {
   group('PlayersMapper', () {
     final now = DateTime.utc(2026, 12, 13);
     Map<String, dynamic> part(String role, String state, String at) => {
+      'game_id': 'g-$at',
       'role': role,
       'state': state,
       'game': {'date_time': at},
@@ -60,6 +61,10 @@ void main() {
         ],
       }, now: now);
       expect(p.gamesPlayed, 2);
+      expect(p.playedGameIds, {
+        'g-2026-12-06T14:30:00Z',
+        'g-2026-12-12T14:30:00Z',
+      });
       expect(p.rating, 8); // 7.5 rounds to a whole number
       expect(p.position, Position.fwd);
       expect(p.isOrganizer, isTrue);

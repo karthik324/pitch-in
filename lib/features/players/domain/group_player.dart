@@ -17,6 +17,7 @@ class GroupPlayer extends Equatable {
     this.position,
     this.rating,
     this.gamesPlayed = 0,
+    this.playedGameIds = const {},
     this.isOrganizer = false,
   });
 
@@ -32,6 +33,10 @@ class GroupPlayer extends Equatable {
 
   /// Past games they were confirmed in and didn't drop out of.
   final int gamesPlayed;
+
+  /// Ids of those games (for streaks). Empty for players built without
+  /// their history.
+  final Set<String> playedGameIds;
   final bool isOrganizer;
 
   GroupPlayer copyWith({int? Function()? rating, Position? position}) =>
@@ -42,6 +47,7 @@ class GroupPlayer extends Equatable {
         position: position ?? this.position,
         rating: rating != null ? rating() : this.rating,
         gamesPlayed: gamesPlayed,
+        playedGameIds: playedGameIds,
         isOrganizer: isOrganizer,
       );
 
@@ -53,6 +59,7 @@ class GroupPlayer extends Equatable {
     position,
     rating,
     gamesPlayed,
+    playedGameIds,
     isOrganizer,
   ];
 }

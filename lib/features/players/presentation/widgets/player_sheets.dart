@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/phone/phone_number.dart';
 import '../../../../core/sharing/link_launcher.dart';
 import '../../../../core/widgets/labeled_text_field.dart';
 import '../../../../core/widgets/position_picker.dart';
 import '../../../games/domain/game.dart';
+import '../../domain/player_stats.dart';
 import '../../domain/players_repository.dart';
 import '../../domain/results_ratings.dart';
 import '../players_cubit.dart';
@@ -47,6 +49,9 @@ class _PlayerSheet extends StatelessWidget {
     final cubit = context.read<PlayersCubit>();
     final p = context.select((PlayersCubit c) => c.state.player(playerId));
     final elo = context.select((PlayersCubit c) => c.state.elo[playerId]);
+    final stats = context.select(
+      (PlayersCubit c) => c.state.stats[playerId] ?? const PlayerStats(),
+    );
     if (p == null) return const SizedBox.shrink();
 
     return SafeArea(
@@ -90,6 +95,8 @@ class _PlayerSheet extends StatelessWidget {
               ResultsRatingNote(elo: elo),
               const SizedBox(height: AppSpacing.blockGap),
             ],
+            PlayerStatsSection(stats: stats),
+            const SizedBox(height: AppSpacing.blockGapLg),
             PositionPicker(
               selected: p.position,
               onPicked: (pos) => cubit.setPosition(p.id, pos),
@@ -339,6 +346,116 @@ class ResultsRatingNote extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Played, W · D · L, win rate and streak, then "Last played …".
+class PlayerStatsSection extends StatelessWidget {
+  const PlayerStatsSection({super.key, required this.stats});
+
+  final PlayerStats stats;
+
+  static String record(PlayerStats s) => '${s.wins} · ${s.draws} · ${s.losses}';
+
+  static String winRate(PlayerStats s) => switch (s.winRate) {
+    final r? => '${(r * 100).round()}%',
+    null => '–',
+  };
+
+  static String footnote(PlayerStats s) {
+    final last = s.lastPlayed;
+    if (last == null) return 'Hasn’t played yet.';
+    final when = 'Last played ${formatShortDate(last.toLocal())}.';
+    return s.winRate == null
+        ? '$when Win rate after $kMinGamesForWinRate scored games.'
+        : when;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(header: true, child: Text('Stats', style: text.labelMedium)),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            border: Border.all(color: c.border),
+            borderRadius: BorderRadius.circular(AppRadius.input),
+          ),
+          child: Row(
+            children: [
+              _StatTile(
+                value: '${stats.played}',
+                label: 'Played',
+                semantics: '${stats.played} played',
+              ),
+              _StatTile(
+                value: record(stats),
+                label: 'W · D · L',
+                semantics:
+                    '${stats.wins} won, ${stats.draws} drawn, '
+                    '${stats.losses} lost',
+              ),
+              _StatTile(
+                value: winRate(stats),
+                label: 'Win rate',
+                semantics: stats.winRate == null
+                    ? 'Win rate not shown yet'
+                    : 'Win rate ${winRate(stats)}',
+              ),
+              _StatTile(
+                value: '${stats.streak}',
+                label: 'In a row',
+                semantics: '${stats.streak} in a row',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(footnote(stats), style: text.bodySmall),
+      ],
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.value,
+    required this.label,
+    required this.semantics,
+  });
+
+  final String value;
+  final String label;
+  final String semantics;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: Semantics(
+        label: semantics,
+        excludeSemantics: true,
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: AppTypography.number(22).copyWith(color: c.ink),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(label, style: text.bodySmall, textAlign: TextAlign.center),
+          ],
+        ),
       ),
     );
   }

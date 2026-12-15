@@ -157,7 +157,7 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 ## 7. Later features (after the MVP)
 
 - **UPI pay button** (deep link with amount + organizer's UPI ID filled in)
-- Player stats: games played, win rate, attendance streak
+- Player stats: games played, win rate, attendance streak. **Built** (organizer only, in the player sheet): played, W · D · L and win rate from scored games with saved teams (win rate after 3), and "in a row": the group's most recent past games played without missing one
 - MVP vote after each game (through the same web link)
 - Running balance of who owes money across games
 - Recurring games (e.g. "every Sunday 7am" auto-creates the next game)
