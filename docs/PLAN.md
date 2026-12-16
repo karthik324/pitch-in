@@ -284,4 +284,5 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 ## 13. Open questions
 
 - [ ] Register the domain (Karthik).
-- [ ] Write the **Terms** and **Privacy Policy** pages and link them from the sign-in screen (the text is there, unlinked; see `TODO(legal)` in `sign_in_page.dart`). Needed before the Play Store release, which requires a privacy policy URL.
+- [x] **Terms** and **Privacy Policy** written (`web/terms.html`, `web/privacy.html`), served with the join page at `/terms` and `/privacy`, and linked from sign-in, the Group tab and the join page. Contact: pitchin.dev@gmail.com.
+- [ ] **Account deletion** in the app (Google Play requires it for apps with sign-in); until then, deletion requests go to pitchin.dev@gmail.com.

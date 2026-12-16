@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pitch_in/app/theme/app_theme.dart';
+import 'package:pitch_in/core/config/env.dart';
+import 'package:pitch_in/core/sharing/link_launcher.dart';
 import 'package:pitch_in/features/auth/presentation/session/session_cubit.dart';
 import 'package:pitch_in/features/games/data/game_mapper.dart';
 import 'package:pitch_in/features/games/domain/new_game.dart';
@@ -241,6 +243,7 @@ void main() {
 
   group('GroupPage', () {
     late FakeGroupRepository repo;
+    late FakeLinkLauncher launcher;
 
     Future<void> pump(WidgetTester tester, {GroupSettings? s}) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -248,17 +251,21 @@ void main() {
       addTearDown(tester.view.reset);
       repo = repoWith(s);
       final auth = FakeAuthRepository();
+      launcher = FakeLinkLauncher();
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: BlocProvider(
-            create: (_) => SessionCubit(
-              auth: auth,
-              organizer: FakeOrganizerRepository(hasGroupResult: true),
-            ),
-            child: BlocProvider(
-              create: (_) => GroupCubit(repo)..load(),
-              child: const GroupPage(),
+        RepositoryProvider<LinkLauncher>.value(
+          value: launcher,
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: BlocProvider(
+              create: (_) => SessionCubit(
+                auth: auth,
+                organizer: FakeOrganizerRepository(hasGroupResult: true),
+              ),
+              child: BlocProvider(
+                create: (_) => GroupCubit(repo)..load(),
+                child: const GroupPage(),
+              ),
             ),
           ),
         ),
@@ -290,6 +297,19 @@ void main() {
       expect(find.text('Organizer · +91 98765 43210'), findsOneWidget);
       expect(find.text('Sign out'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('About: Terms and Privacy Policy open in the browser', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.scrollUntilVisible(find.text('Privacy Policy'), 200);
+      expect(find.text('ABOUT'), findsOneWidget);
+      await tester.tap(find.text('Terms'));
+      await tester.tap(find.text('Privacy Policy'));
+      await tester.pumpAndSettle();
+      expect(launcher.urls, [Env.termsUrl, Env.privacyUrl]);
+      expect(find.bySemanticsLabel('Privacy Policy'), findsOneWidget);
     });
 
     testWidgets('unset defaults say Not set', (tester) async {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pitch_in/core/config/env.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pitch_in/app/app.dart';
@@ -69,6 +70,23 @@ void main() {
       expect(find.text('Pitch In'), findsOneWidget);
       expect(find.text('For organizers'), findsOneWidget);
       expect(find.text('Continue with Google'), findsOneWidget);
+    });
+
+    testWidgets('the Terms and Privacy Policy links open in the browser', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('Terms'));
+      await tester.tap(find.text('Privacy Policy'));
+      await tester.pumpAndSettle();
+      expect(launcher.urls, [Env.termsUrl, Env.privacyUrl]);
+      final link = tester.getSize(
+        find.ancestor(
+          of: find.text('Privacy Policy'),
+          matching: find.byType(TextButton),
+        ),
+      );
+      expect(link.height, greaterThanOrEqualTo(44));
     });
 
     testWidgets('Google button is a real, large-enough button', (tester) async {
