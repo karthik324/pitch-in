@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../games/domain/game.dart';
 import '../../group/domain/group_repository.dart';
 import '../domain/group_player.dart';
+import '../domain/player_stats.dart';
 import '../domain/players_repository.dart';
 import '../domain/results_ratings.dart';
 
@@ -22,6 +23,8 @@ class PlayersState extends Equatable {
     this.failureCount = 0,
     this.ratedGames = const [],
     this.elo = const {},
+    this.pastGames = const [],
+    this.stats = const {},
   });
 
   final PlayersStatus status;
@@ -45,6 +48,12 @@ class PlayersState extends Equatable {
   /// the current manual ratings (so a rating change shows at once).
   final Map<String, EloRating> elo;
 
+  /// The group's games whose kickoff has passed.
+  final List<PastGame> pastGames;
+
+  /// Record and streak by player id, from [ratedGames] and [pastGames].
+  final Map<String, PlayerStats> stats;
+
   List<GroupPlayer> get visible => filter == null
       ? players
       : [
@@ -63,10 +72,13 @@ class PlayersState extends Equatable {
     PlayersFailureKind? failure,
     int? failureCount,
     List<RatedGame>? ratedGames,
+    List<PastGame>? pastGames,
   }) {
     final nextPlayers = players ?? this.players;
     final nextGames = ratedGames ?? this.ratedGames;
+    final nextPast = pastGames ?? this.pastGames;
     final recompute = players != null || ratedGames != null;
+    final recomputeStats = recompute || pastGames != null;
     return PlayersState(
       status: status ?? this.status,
       group: group ?? this.group,
@@ -76,6 +88,14 @@ class PlayersState extends Equatable {
       failureCount: failureCount ?? this.failureCount,
       ratedGames: nextGames,
       elo: recompute ? _elo(nextGames, nextPlayers) : elo,
+      pastGames: nextPast,
+      stats: recomputeStats
+          ? playerStats(
+              players: nextPlayers,
+              ratedGames: nextGames,
+              pastGames: nextPast,
+            )
+          : stats,
     );
   }
 
@@ -102,6 +122,8 @@ class PlayersState extends Equatable {
     failureCount,
     ratedGames,
     elo,
+    pastGames,
+    stats,
   ];
 }
 
@@ -140,9 +162,10 @@ class PlayersCubit extends Cubit<PlayersState> {
     }
     try {
       final group = state.group ?? await _groups.currentGroup();
-      final (players, games) = await (
+      final (players, games, past) = await (
         _repo.fetchPlayers(group.id),
         _repo.fetchRatedGames(group.id),
+        _repo.fetchPastGames(group.id),
       ).wait;
       if (isClosed) return;
       emit(
@@ -151,6 +174,7 @@ class PlayersCubit extends Cubit<PlayersState> {
           group: group,
           players: sortPlayers(players),
           ratedGames: games,
+          pastGames: past,
         ),
       );
     } catch (e) {

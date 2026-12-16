@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../games/domain/game.dart';
 import '../domain/group_player.dart';
+import '../domain/player_stats.dart';
 import '../domain/players_repository.dart';
 import '../domain/results_ratings.dart';
 import 'players_mapper.dart';
@@ -18,7 +19,7 @@ class SupabasePlayersRepository implements PlayersRepository {
   static const _select =
       'id, name, phone, preferred_position, user_id, '
       'player_ratings(manual_skill), '
-      'participations!participations_player_id_fkey(role, state, '
+      'participations!participations_player_id_fkey(game_id, role, state, '
       'game:games(date_time))';
 
   @override
@@ -34,6 +35,22 @@ class SupabasePlayersRepository implements PlayersRepository {
   @override
   Future<List<RatedGame>> fetchRatedGames(String groupId) =>
       _guard(() => RatedGamesQuery.fetch(_client, groupId));
+
+  @override
+  Future<List<PastGame>> fetchPastGames(String groupId) => _guard(() async {
+    final rows = await _client
+        .from('games')
+        .select('id, date_time')
+        .eq('group_id', groupId)
+        .lt('date_time', _now().toUtc().toIso8601String());
+    return [
+      for (final r in rows)
+        PastGame(
+          id: r['id'] as String,
+          kickoff: DateTime.parse(r['date_time'] as String),
+        ),
+    ];
+  });
 
   @override
   Future<void> setRating(String playerId, int? rating) => _guard(

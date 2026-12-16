@@ -9,14 +9,13 @@ abstract final class PlayersMapper {
   }) {
     final parts = ((row['participations'] as List?) ?? const [])
         .cast<Map<String, dynamic>>();
-    final played = parts.where((p) {
-      final game = p['game'] as Map<String, dynamic>?;
-      final at = DateTime.tryParse(game?['date_time'] as String? ?? '');
-      return p['role'] == 'confirmed' &&
-          p['state'] == 'active' &&
-          at != null &&
-          at.isBefore(now);
-    }).length;
+    final played = {
+      for (final p in parts)
+        if (p['role'] == 'confirmed' &&
+            p['state'] == 'active' &&
+            _kickoff(p)?.isBefore(now) == true)
+          if (p['game_id'] case final String id) id,
+    };
     final pos = row['preferred_position'];
     return GroupPlayer(
       id: row['id'] as String,
@@ -24,9 +23,15 @@ abstract final class PlayersMapper {
       phone: row['phone'] as String?,
       position: pos is String ? Position.fromCode(pos) : null,
       rating: _rating(row['player_ratings']),
-      gamesPlayed: played,
+      gamesPlayed: played.length,
+      playedGameIds: played,
       isOrganizer: row['user_id'] != null,
     );
+  }
+
+  static DateTime? _kickoff(Map<String, dynamic> part) {
+    final game = part['game'] as Map<String, dynamic>?;
+    return DateTime.tryParse(game?['date_time'] as String? ?? '');
   }
 
   // One-to-one: an object, null, or (older PostgREST) a one-element list.

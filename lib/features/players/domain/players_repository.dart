@@ -1,5 +1,6 @@
 import '../../games/domain/game.dart';
 import 'group_player.dart';
+import 'player_stats.dart';
 import 'results_ratings.dart';
 
 /// The organizer's players and their private ratings (Players.dc.html).
@@ -8,6 +9,9 @@ abstract interface class PlayersRepository {
 
   /// Games with saved teams and a score, for results-based ratings.
   Future<List<RatedGame>> fetchRatedGames(String groupId);
+
+  /// The group's games whose kickoff has passed (for streaks).
+  Future<List<PastGame>> fetchPastGames(String groupId);
 
   /// Sets the private rating; null clears it.
   Future<void> setRating(String playerId, int? rating);

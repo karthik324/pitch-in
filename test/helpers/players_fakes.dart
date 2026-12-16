@@ -1,5 +1,6 @@
 import 'package:pitch_in/features/games/domain/game.dart';
 import 'package:pitch_in/features/players/domain/group_player.dart';
+import 'package:pitch_in/features/players/domain/player_stats.dart';
 import 'package:pitch_in/features/players/domain/players_repository.dart';
 import 'package:pitch_in/features/players/domain/results_ratings.dart';
 
@@ -8,6 +9,7 @@ GroupPlayer gp(
   Position? pos,
   int? rating,
   int games = 0,
+  Set<String> played = const {},
   String? phone,
   bool organizer = false,
 }) => GroupPlayer(
@@ -15,7 +17,8 @@ GroupPlayer gp(
   name: name,
   position: pos,
   rating: rating,
-  gamesPlayed: games,
+  gamesPlayed: played.isEmpty ? games : played.length,
+  playedGameIds: played,
   phone: phone,
   isOrganizer: organizer,
 );
@@ -25,6 +28,7 @@ class FakePlayersRepository implements PlayersRepository {
 
   final List<GroupPlayer> players;
   List<RatedGame> ratedGames = [];
+  List<PastGame> pastGames = [];
   PlayersFailure? failNext;
   bool failFetch = false;
   final ratings = <(String, int?)>[];
@@ -48,6 +52,9 @@ class FakePlayersRepository implements PlayersRepository {
   Future<List<RatedGame>> fetchRatedGames(String groupId) async => [
     ...ratedGames,
   ];
+
+  @override
+  Future<List<PastGame>> fetchPastGames(String groupId) async => [...pastGames];
 
   @override
   Future<void> setRating(String playerId, int? rating) async {
