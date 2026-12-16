@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pitch_in/core/config/env.dart';
+import 'package:pitch_in/core/sharing/link_launcher.dart';
 import 'package:pitch_in/core/widgets/labeled_text_field.dart';
 import 'package:pitch_in/features/games/domain/game.dart';
 import 'package:pitch_in/features/join/domain/device_identity.dart';
 import 'package:pitch_in/features/join/domain/join_repository.dart';
 import 'package:pitch_in/features/join/join_app.dart';
 
+import '../../helpers/fakes.dart';
 import '../../helpers/join_fakes.dart';
 
 const rohan = SavedPlayer(
@@ -36,6 +39,7 @@ Future<void> pumpJoin(
   SavedPlayer? saved,
   String location = '/join/$kGameId',
   double height = 1600,
+  LinkLauncher? launcher,
 }) async {
   tester.view.physicalSize = Size(390, height);
   tester.view.devicePixelRatio = 1;
@@ -46,6 +50,7 @@ Future<void> pumpJoin(
       identity: FakeDeviceIdentity(saved),
       initialLocation: location,
       clock: () => DateTime(2026, 12, 10, 12),
+      linkLauncher: launcher ?? FakeLinkLauncher(),
     ),
   );
   await tester.pumpAndSettle();
@@ -75,6 +80,20 @@ void main() {
     expect(find.text("I'm in"), findsOneWidget);
     expect(find.text("I've paid ₹188"), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('links to the Privacy Policy and Terms', (tester) async {
+    final launcher = FakeLinkLauncher();
+    await pumpJoin(
+      tester,
+      FakeJoinRepository(entries: players(3)),
+      launcher: launcher,
+    );
+    await tester.ensureVisible(find.text('Privacy Policy'));
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.tap(find.text('Terms'));
+    await tester.pumpAndSettle();
+    expect(launcher.urls, [Env.privacyUrl, Env.termsUrl]);
   });
 
   testWidgets('joining from the form shows "You\'re in"', (tester) async {

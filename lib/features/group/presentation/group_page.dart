@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/config/env.dart';
+import '../../../core/widgets/legal_links.dart';
+
 import '../../../app/theme/app_theme.dart';
 import '../../auth/presentation/session/session_cubit.dart';
 import 'group_copy.dart';
@@ -149,6 +152,21 @@ class GroupPage extends StatelessWidget {
             name: s.myName ?? 'You',
             subtitle: GroupCopy.meLine(s.myPhone),
             onSignOut: () => _confirmSignOut(context),
+          ),
+          const SizedBox(height: AppSpacing.blockGap),
+          const SectionTitle('About'),
+          const SizedBox(height: 6),
+          SettingsList(
+            children: [
+              LinkRow(
+                label: 'Terms',
+                onTap: () => openLegalPage(context, Env.termsUrl),
+              ),
+              LinkRow(
+                label: 'Privacy Policy',
+                onTap: () => openLegalPage(context, Env.privacyUrl),
+              ),
+            ],
           ),
         ];
     }

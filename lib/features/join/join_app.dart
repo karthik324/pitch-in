@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../core/sharing/link_launcher.dart';
 import 'domain/device_identity.dart';
 import 'domain/join_repository.dart';
 import 'presentation/join_cubit.dart';
@@ -17,6 +18,7 @@ class JoinApp extends StatefulWidget {
     required this.identity,
     this.initialLocation,
     this.clock,
+    this.linkLauncher = const SystemLinkLauncher(),
   });
 
   final JoinRepository repository;
@@ -25,6 +27,9 @@ class JoinApp extends StatefulWidget {
   /// Injectable for tests; on the web the browser's address is used.
   final String? initialLocation;
   final DateTime Function()? clock;
+
+  /// Opens the Privacy Policy and Terms.
+  final LinkLauncher linkLauncher;
 
   @override
   State<JoinApp> createState() => _JoinAppState();
@@ -63,12 +68,15 @@ class _JoinAppState extends State<JoinApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Pitch In',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      themeMode: ThemeMode.light,
-      routerConfig: _router,
+    return RepositoryProvider<LinkLauncher>.value(
+      value: widget.linkLauncher,
+      child: MaterialApp.router(
+        title: 'Pitch In',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        themeMode: ThemeMode.light,
+        routerConfig: _router,
+      ),
     );
   }
 }

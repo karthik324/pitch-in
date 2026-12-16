@@ -261,6 +261,14 @@ class FakeLinkLauncher implements LinkLauncher {
     opened.add((phone: phone, text: text));
     return true;
   }
+
+  final urls = <Uri>[];
+
+  @override
+  Future<bool> openUrl(Uri url) async {
+    urls.add(url);
+    return true;
+  }
 }
 
 /// In-memory game that applies the same rules as the database functions

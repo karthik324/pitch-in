@@ -1,10 +1,15 @@
 import 'package:url_launcher/url_launcher.dart';
 
-/// Opens WhatsApp chats with a message already written (PLAN.md §8:
-/// `wa.me/<number>?text=…`, no WhatsApp API). The organizer taps send.
+/// Opens links outside the app: WhatsApp chats with a message already
+/// written (PLAN.md §8: `wa.me/<number>?text=…`, no WhatsApp API; the
+/// organizer taps send) and web pages.
 abstract interface class LinkLauncher {
   /// False if nothing could open the link.
   Future<bool> openWhatsApp({required String phone, String? text});
+
+  /// A web page (Terms, Privacy Policy) in the browser. False if it
+  /// couldn't open.
+  Future<bool> openUrl(Uri url);
 }
 
 class SystemLinkLauncher implements LinkLauncher {
@@ -24,6 +29,15 @@ class SystemLinkLauncher implements LinkLauncher {
         whatsAppUri(phone, text: text),
         mode: LaunchMode.externalApplication,
       );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> openUrl(Uri url) async {
+    try {
+      return await launchUrl(url, mode: LaunchMode.externalApplication);
     } catch (_) {
       return false;
     }

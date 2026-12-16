@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/legal_links.dart';
 import '../../../core/widgets/football_icon.dart';
 import '../../games/domain/game.dart';
 import '../domain/join_page_data.dart';
@@ -96,6 +97,8 @@ class _Ready extends StatelessWidget {
                       ..._main(context, state, data, now),
                       const SizedBox(height: 28),
                       WhosIn(data: data),
+                      const SizedBox(height: 24),
+                      const LegalLinks(),
                     ],
                   ),
                 ),

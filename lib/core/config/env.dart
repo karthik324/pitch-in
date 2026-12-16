@@ -26,6 +26,20 @@ abstract final class Env {
     return Uri.parse('$root/join/$gameId');
   }
 
+  /// Where the Terms and Privacy Policy are hosted (`web/terms.html`,
+  /// `web/privacy.html`, deployed with the join page). Falls back to the
+  /// Firebase address so the links work in every build; the Play Store
+  /// listing points at the same privacy URL.
+  static const _defaultSite = 'https://pitchin-play.web.app';
+
+  static String get _site {
+    final base = joinBaseUrl.trim().isEmpty ? _defaultSite : joinBaseUrl.trim();
+    return base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+  }
+
+  static Uri get termsUrl => Uri.parse('$_site/terms');
+  static Uri get privacyUrl => Uri.parse('$_site/privacy');
+
   static void assertConfigured() {
     if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
       throw StateError(

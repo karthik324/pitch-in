@@ -149,6 +149,45 @@ class SettingsList extends StatelessWidget {
 }
 
 /// A tappable default: label on the left, value in brand blue on the right.
+/// A row that opens a web page ("Privacy Policy ↗").
+class LinkRow extends StatelessWidget {
+  const LinkRow({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      link: true,
+      label: label,
+      hint: 'Opens in your browser',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+                Icon(LucideIcons.externalLink, size: 16, color: c.inkMuted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class SettingRow extends StatelessWidget {
   const SettingRow({
     super.key,

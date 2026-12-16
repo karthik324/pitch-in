@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/football_icon.dart';
+import '../../../core/widgets/legal_links.dart';
 import 'sign_in/sign_in_cubit.dart';
 import 'widgets/google_sign_in_button.dart';
 import 'widgets/pitch_lines_painter.dart';
@@ -163,13 +164,10 @@ class _OrganizerPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          // TODO(legal): link "Terms" and "Privacy Policy" once the pages
-          // exist (docs/PLAN.md §13). Required for the Play Store listing.
           SizedBox(
             width: double.infinity,
-            child: Text(
-              'By continuing you agree to the Terms and Privacy Policy.',
-              textAlign: TextAlign.center,
+            child: LegalLinks(
+              prefix: 'By continuing you agree to the',
               style: text.bodySmall!.copyWith(height: 1.5),
             ),
           ),
