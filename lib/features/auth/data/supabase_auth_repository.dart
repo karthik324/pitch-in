@@ -111,6 +111,31 @@ class SupabaseAuthRepository implements AuthRepository {
     await _client.auth.signOut();
   }
 
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await _client.rpc<void>('delete_my_account');
+    } on PostgrestException catch (e) {
+      throw AuthFailure(AuthFailureKind.unknown, '${e.code} ${e.message}');
+    } catch (e) {
+      throw AuthFailure(AuthFailureKind.network, '$e');
+    }
+    // The account is gone. Revoke Pitch In's Google access too, so the
+    // next sign-in starts fresh; failing here doesn't undo anything.
+    try {
+      await _ensureGoogle();
+      await _google.disconnect();
+    } catch (e) {
+      debugPrint('Google disconnect failed: $e');
+    }
+    // Local only: the server session died with the user.
+    try {
+      await _client.auth.signOut(scope: SignOutScope.local);
+    } catch (e) {
+      debugPrint('Local sign-out failed: $e');
+    }
+  }
+
   static AuthFailureKind _kindFor(GoogleSignInExceptionCode code) =>
       switch (code) {
         GoogleSignInExceptionCode.canceled ||

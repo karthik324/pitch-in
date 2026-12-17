@@ -86,6 +86,10 @@ class SessionCubit extends Cubit<SessionState> {
 
   Future<void> signOut() => _auth.signOut();
 
+  /// Throws [AuthFailure] if nothing was deleted. On success the session
+  /// goes to signed out (the router shows sign-in).
+  Future<void> deleteAccount() => _auth.deleteAccount();
+
   @override
   Future<void> close() async {
     await _sub.cancel();

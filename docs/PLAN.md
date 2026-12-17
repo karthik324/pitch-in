@@ -285,4 +285,4 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 
 - [ ] Register the domain (Karthik).
 - [x] **Terms** and **Privacy Policy** written (`web/terms.html`, `web/privacy.html`), served with the join page at `/terms` and `/privacy`, and linked from sign-in, the Group tab and the join page. Contact: pitchin.dev@gmail.com.
-- [ ] **Account deletion** in the app (Google Play requires it for apps with sign-in); until then, deletion requests go to pitchin.dev@gmail.com.
+- [x] **Account deletion:** Group tab → Delete account (`delete_my_account()`; type DELETE to confirm). Deletes the login and every group where they're the only organizer. Web route for the Play form: `/privacy#delete`; players request deletion by email.
