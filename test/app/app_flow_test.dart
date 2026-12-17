@@ -195,6 +195,84 @@ void main() {
       expect(find.byType(SignInPage), findsOneWidget);
     });
 
+    group('Group → Delete account', () {
+      Future<FakeAuthRepository> openDialog(WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final auth = await pumpApp(tester, userId: 'u1');
+        await tester.tap(find.text('Group'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.text('Delete account'), 200);
+        // Clear of the bottom navigation bar.
+        await tester.drag(find.byType(Scrollable).last, const Offset(0, -300));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete account'));
+        await tester.pumpAndSettle();
+        expect(find.text('Delete your account?'), findsOneWidget);
+        return auth;
+      }
+
+      Finder deleteButton() =>
+          find.widgetWithText(TextButton, 'Delete account');
+
+      testWidgets('says what goes; only deletes once DELETE is typed', (
+        tester,
+      ) async {
+        final auth = await openDialog(tester);
+        expect(
+          find.textContaining('Sunday Ballers, with its 0 players'),
+          findsOneWidget,
+        );
+        expect(tester.widget<TextButton>(deleteButton()).onPressed, isNull);
+        await tester.enterText(find.byType(TextField), 'delet');
+        await tester.pump();
+        expect(tester.widget<TextButton>(deleteButton()).onPressed, isNull);
+        await tester.enterText(find.byType(TextField), 'delete ');
+        await tester.pump();
+        expect(tester.widget<TextButton>(deleteButton()).onPressed, isNotNull);
+
+        await tester.tap(deleteButton());
+        await tester.pumpAndSettle();
+        expect(auth.deleteCalls, 1);
+        expect(find.byType(SignInPage), findsOneWidget);
+        expect(find.text('Delete your account?'), findsNothing);
+        expect(find.text('Account deleted'), findsOneWidget);
+      });
+
+      testWidgets('cancel deletes nothing', (tester) async {
+        final auth = await openDialog(tester);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(auth.deleteCalls, 0);
+        expect(find.byType(SignInPage), findsNothing);
+        expect(find.text('Delete account'), findsOneWidget);
+      });
+
+      testWidgets('a failure keeps the dialog open with a message', (
+        tester,
+      ) async {
+        final auth = await openDialog(tester);
+        auth.deleteFailure = const AuthFailure(AuthFailureKind.network);
+        await tester.enterText(find.byType(TextField), 'DELETE');
+        await tester.pump();
+        await tester.tap(deleteButton());
+        await tester.pumpAndSettle();
+        expect(find.text('Delete your account?'), findsOneWidget);
+        expect(
+          find.text("Couldn't delete. Check your connection and try again."),
+          findsOneWidget,
+        );
+        expect(find.byType(SignInPage), findsNothing);
+
+        // Trying again works.
+        await tester.tap(deleteButton());
+        await tester.pumpAndSettle();
+        expect(auth.deleteCalls, 2);
+        expect(find.byType(SignInPage), findsOneWidget);
+      });
+    });
+
     testWidgets('game details is full screen over the shell', (tester) async {
       await pumpApp(
         tester,

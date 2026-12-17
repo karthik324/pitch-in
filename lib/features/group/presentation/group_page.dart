@@ -8,6 +8,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../auth/presentation/session/session_cubit.dart';
 import 'group_copy.dart';
 import 'group_cubit.dart';
+import 'widgets/delete_account_dialog.dart';
 import 'widgets/edit_sheets.dart';
 import 'widgets/group_sections.dart';
 
@@ -165,6 +166,19 @@ class GroupPage extends StatelessWidget {
               LinkRow(
                 label: 'Privacy Policy',
                 onTap: () => openLegalPage(context, Env.privacyUrl),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.blockGap),
+          SettingsList(
+            children: [
+              DangerRow(
+                label: 'Delete account',
+                onTap: () => showDeleteAccountDialog(
+                  context,
+                  groupName: s.name,
+                  playerCount: s.playerCount,
+                ),
               ),
             ],
           ),

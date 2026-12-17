@@ -12,6 +12,11 @@ abstract interface class AuthRepository {
   Future<void> signInWithGoogle();
 
   Future<void> signOut();
+
+  /// Deletes the organizer's account, and their group if they're its only
+  /// organizer (`delete_my_account`), then signs out. Throws [AuthFailure]
+  /// if the deletion didn't happen; nothing is deleted in that case.
+  Future<void> deleteAccount();
 }
 
 class OrganizerAccount {

@@ -66,6 +66,23 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async => emitUser(null);
+
+  /// Thrown by the next deleteAccount(); otherwise it signs out.
+  AuthFailure? deleteFailure;
+  Completer<void>? deleteGate;
+  int deleteCalls = 0;
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteCalls++;
+    if (deleteGate != null) await deleteGate!.future;
+    final failure = deleteFailure;
+    if (failure != null) {
+      deleteFailure = null;
+      throw failure;
+    }
+    emitUser(null);
+  }
 }
 
 class FakeOrganizerRepository implements OrganizerRepository {

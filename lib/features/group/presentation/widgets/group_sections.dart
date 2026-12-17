@@ -188,6 +188,48 @@ class LinkRow extends StatelessWidget {
   }
 }
 
+/// Red "Delete account" row at the bottom of the Group tab.
+class DangerRow extends StatelessWidget {
+  const DangerRow({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Icon(LucideIcons.trash2, size: 18, color: c.danger),
+                const SizedBox(width: AppSpacing.inCard),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      color: c.danger,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class SettingRow extends StatelessWidget {
   const SettingRow({
     super.key,
