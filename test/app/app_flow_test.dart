@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pitch_in/core/config/env.dart';
@@ -235,6 +237,28 @@ void main() {
         await tester.tap(deleteButton());
         await tester.pumpAndSettle();
         expect(auth.deleteCalls, 1);
+        expect(find.byType(SignInPage), findsOneWidget);
+        expect(find.text('Delete your account?'), findsNothing);
+        expect(find.text('Account deleted'), findsOneWidget);
+      });
+
+      testWidgets('finishing after sign-in shows does not pop it', (
+        tester,
+      ) async {
+        final auth = await openDialog(tester);
+        final gate = auth.afterSignOutGate = Completer<void>();
+        await tester.enterText(find.byType(TextField), 'DELETE');
+        await tester.pump();
+        await tester.tap(deleteButton());
+        // The router swaps to sign-in (taking the dialog) before the delete
+        // call returns.
+        // Finish mid-transition, while the dialog is still animating out.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.byType(SignInPage), findsOneWidget);
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
         expect(find.byType(SignInPage), findsOneWidget);
         expect(find.text('Delete your account?'), findsNothing);
         expect(find.text('Account deleted'), findsOneWidget);

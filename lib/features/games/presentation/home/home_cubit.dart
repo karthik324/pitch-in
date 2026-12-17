@@ -55,11 +55,13 @@ class HomeCubit extends Cubit<HomeState> {
     required GamesRepository games,
     DateTime Function()? clock,
     Uri? Function(String gameId)? joinLinkFor,
+    bool Function()? signedIn,
     Duration debounce = const Duration(milliseconds: 400),
   }) : _groups = groups,
        _games = games,
        _clock = clock ?? DateTime.now,
        _joinLinkFor = joinLinkFor ?? Env.joinLink,
+       _signedIn = signedIn ?? _always,
        _debounce = debounce,
        super(const HomeState());
 
@@ -67,6 +69,8 @@ class HomeCubit extends Cubit<HomeState> {
   final GamesRepository _games;
   final DateTime Function() _clock;
   final Uri? Function(String gameId) _joinLinkFor;
+  final bool Function() _signedIn;
+  static bool _always() => true;
   final Duration _debounce;
 
   StreamSubscription<void>? _changes;
@@ -94,8 +98,11 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   /// Pull-to-refresh and live updates. Keeps current data on screen; a
-  /// failed refresh leaves it as it was.
+  /// failed refresh leaves it as it was. Skipped once signed out: deleting
+  /// the account fires live updates (its games go) just as the session ends,
+  /// and the tab is about to close anyway.
   Future<void> refresh() async {
+    if (isClosed || !_signedIn()) return;
     final group = state.group;
     if (group == null) return load();
     try {

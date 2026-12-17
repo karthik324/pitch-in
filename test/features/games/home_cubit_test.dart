@@ -65,6 +65,30 @@ void main() {
     await c.close();
   });
 
+  test('no refresh once signed out (deleting the account)', () async {
+    final repo = FakeGamesRepository([
+      game(at: now.add(const Duration(days: 1))),
+    ]);
+    var signedIn = true;
+    final c = HomeCubit(
+      groups: FakeGroupRepository(),
+      games: repo,
+      clock: () => now,
+      signedIn: () => signedIn,
+      debounce: Duration.zero,
+    );
+    await c.load();
+    expect(repo.fetchCount, 1);
+
+    signedIn = false;
+    repo.emitChange(); // its games being deleted
+    await Future<void>.delayed(Duration.zero);
+    await c.refresh();
+    expect(repo.fetchCount, 1);
+    expect(c.state.games, hasLength(1));
+    await c.close();
+  });
+
   test('announcement is null without a join link', () async {
     final c = HomeCubit(
       groups: FakeGroupRepository(),

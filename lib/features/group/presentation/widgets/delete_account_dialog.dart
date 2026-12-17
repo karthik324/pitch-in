@@ -67,6 +67,10 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   }
 
   Future<void> _delete() async {
+    // Grabbed now: by the time the delete finishes, the router may have
+    // swapped to sign-in and this context is no longer safe to look up.
+    final route = ModalRoute.of(context);
+    final navigator = Navigator.of(context);
     setState(() {
       _deleting = true;
       _error = null;
@@ -82,8 +86,9 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       return;
     }
     widget.onDeleted();
-    // Signing out may already have taken this dialog away.
-    if (mounted) Navigator.of(context).pop();
+    // Signing out usually takes this dialog away with the old pages. Close
+    // it only if it's still there; a plain pop would pop the sign-in page.
+    if (route != null && route.isActive) navigator.removeRoute(route);
   }
 
   @override

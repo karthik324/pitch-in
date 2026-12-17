@@ -80,6 +80,8 @@ GoRouter createRouter({
                   create: (_) => HomeCubit(
                     groups: context.read<GroupRepository>(),
                     games: context.read<GamesRepository>(),
+                    signedIn: () =>
+                        session.state.status != SessionStatus.signedOut,
                   )..load(),
                   child: const GamesHomePage(),
                 ),

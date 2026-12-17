@@ -70,6 +70,10 @@ class FakeAuthRepository implements AuthRepository {
   /// Thrown by the next deleteAccount(); otherwise it signs out.
   AuthFailure? deleteFailure;
   Completer<void>? deleteGate;
+
+  /// Holds deleteAccount() after it signs out, like the real one, which
+  /// still disconnects Google while the router moves to sign-in.
+  Completer<void>? afterSignOutGate;
   int deleteCalls = 0;
 
   @override
@@ -82,6 +86,7 @@ class FakeAuthRepository implements AuthRepository {
       throw failure;
     }
     emitUser(null);
+    if (afterSignOutGate != null) await afterSignOutGate!.future;
   }
 }
 
