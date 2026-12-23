@@ -20,7 +20,7 @@ class SupabasePlayersRepository implements PlayersRepository {
   final _edited = StreamController<PlayerEdit>.broadcast();
 
   static const _select =
-      'id, name, phone, preferred_position, user_id, '
+      'id, name, phone, preferred_position, user_id, removed_at, '
       'player_ratings(manual_skill), '
       'participations!participations_player_id_fkey(game_id, role, state, '
       'game:games(date_time))';
@@ -72,13 +72,31 @@ class SupabasePlayersRepository implements PlayersRepository {
   );
 
   @override
-  Future<GroupPlayer> addPlayer({
+  Future<AddedPlayer> addPlayer({
     required String groupId,
     required String name,
     String? phone,
     Position? position,
     int? rating,
   }) => _guard(() async {
+    if (phone != null) {
+      final back = await _client
+          .from('players')
+          .update({'removed_at': null})
+          .eq('group_id', groupId)
+          .eq('phone', phone)
+          .not('removed_at', 'is', null)
+          .select(_select)
+          .maybeSingle();
+      if (back != null) {
+        if (rating != null) await setRating(back['id'] as String, rating);
+        final p = PlayersMapper.fromRow(back, now: _now());
+        return (
+          player: rating == null ? p : p.copyWith(rating: () => rating),
+          restored: true,
+        );
+      }
+    }
     final row = await _client
         .from('players')
         .insert({
@@ -91,13 +109,41 @@ class SupabasePlayersRepository implements PlayersRepository {
         .single();
     final id = row['id'] as String;
     if (rating != null) await setRating(id, rating);
-    return GroupPlayer(
-      id: id,
-      name: name,
-      phone: phone,
-      position: position,
-      rating: rating,
+    return (
+      player: GroupPlayer(
+        id: id,
+        name: name,
+        phone: phone,
+        position: position,
+        rating: rating,
+      ),
+      restored: false,
     );
+  });
+
+  @override
+  Future<void> removePlayer(String playerId) => _guard(
+    () => _client
+        .from('players')
+        .update({'removed_at': _now().toUtc().toIso8601String()})
+        .eq('id', playerId),
+  );
+
+  @override
+  Future<void> restorePlayer(String playerId) => _guard(
+    () =>
+        _client.from('players').update({'removed_at': null}).eq('id', playerId),
+  );
+
+  @override
+  Future<void> deletePlayer(String playerId) => _guard(() async {
+    final rows = await _client
+        .from('players')
+        .delete()
+        .eq('id', playerId)
+        .select('id');
+    // RLS filters out a row it won't delete (they've played since).
+    if (rows.isEmpty) throw const PlayersFailure(PlayersFailureKind.unknown);
   });
 
   @override

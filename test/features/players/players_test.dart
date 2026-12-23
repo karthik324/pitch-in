@@ -68,6 +68,23 @@ void main() {
       expect(p.rating, 8); // 7.5 rounds to a whole number
       expect(p.position, Position.fwd);
       expect(p.isOrganizer, isTrue);
+      expect(p.hasHistory, isTrue);
+      expect(p.removed, isFalse);
+    });
+
+    test('removed, with only a dropout as history', () {
+      final p = PlayersMapper.fromRow({
+        'id': 'p3',
+        'name': 'Vik',
+        'user_id': null,
+        'removed_at': '2026-12-20T10:00:00Z',
+        'participations': [
+          part('confirmed', 'dropped', '2026-11-29T14:30:00Z'),
+        ],
+      }, now: now);
+      expect(p.removed, isTrue);
+      expect(p.hasHistory, isTrue);
+      expect(p.gamesPlayed, 0);
     });
 
     test('unrated, no position, no games', () {
@@ -84,6 +101,8 @@ void main() {
       expect(p.position, isNull);
       expect(p.gamesPlayed, 0);
       expect(p.isOrganizer, isFalse);
+      expect(p.hasHistory, isFalse);
+      expect(p.removed, isFalse);
     });
   });
 

@@ -14,6 +14,8 @@ GroupPlayer gp(
   Set<String> played = const {},
   String? phone,
   bool organizer = false,
+  bool history = false,
+  bool removed = false,
 }) => GroupPlayer(
   id: name.toLowerCase(),
   name: name,
@@ -23,6 +25,8 @@ GroupPlayer gp(
   playedGameIds: played,
   phone: phone,
   isOrganizer: organizer,
+  hasHistory: history || played.isNotEmpty || games > 0,
+  removed: removed,
 );
 
 class FakePlayersRepository implements PlayersRepository {
@@ -76,7 +80,7 @@ class FakePlayersRepository implements PlayersRepository {
   }
 
   @override
-  Future<GroupPlayer> addPlayer({
+  Future<AddedPlayer> addPlayer({
     required String groupId,
     required String name,
     String? phone,
@@ -84,6 +88,16 @@ class FakePlayersRepository implements PlayersRepository {
     int? rating,
   }) async {
     _maybeFail();
+    final i = phone == null
+        ? -1
+        : players.indexWhere((p) => p.removed && p.phone == phone);
+    if (i >= 0) {
+      players[i] = players[i].copyWith(
+        removed: false,
+        rating: rating == null ? null : () => rating,
+      );
+      return (player: players[i], restored: true);
+    }
     if (phone != null && players.any((p) => p.phone == phone)) {
       throw const PlayersFailure(PlayersFailureKind.duplicatePhone);
     }
@@ -95,7 +109,42 @@ class FakePlayersRepository implements PlayersRepository {
       rating: rating,
     );
     players.add(p);
-    return p;
+    return (player: p, restored: false);
+  }
+
+  final removals = <String>[];
+  final restores = <String>[];
+  final deletes = <String>[];
+
+  void _setRemoved(String id, bool removed) {
+    final i = players.indexWhere((p) => p.id == id);
+    if (i >= 0) players[i] = players[i].copyWith(removed: removed);
+  }
+
+  @override
+  Future<void> removePlayer(String playerId) async {
+    _maybeFail();
+    removals.add(playerId);
+    _setRemoved(playerId, true);
+  }
+
+  @override
+  Future<void> restorePlayer(String playerId) async {
+    _maybeFail();
+    restores.add(playerId);
+    _setRemoved(playerId, false);
+  }
+
+  @override
+  Future<void> deletePlayer(String playerId) async {
+    _maybeFail();
+    final p = players.firstWhere((p) => p.id == playerId);
+    // Like the delete policy.
+    if (p.hasHistory || p.isOrganizer) {
+      throw const PlayersFailure(PlayersFailureKind.unknown);
+    }
+    deletes.add(playerId);
+    players.remove(p);
   }
 
   @override

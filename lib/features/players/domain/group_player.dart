@@ -19,6 +19,8 @@ class GroupPlayer extends Equatable {
     this.gamesPlayed = 0,
     this.playedGameIds = const {},
     this.isOrganizer = false,
+    this.hasHistory = false,
+    this.removed = false,
   });
 
   final String id;
@@ -39,11 +41,19 @@ class GroupPlayer extends Equatable {
   final Set<String> playedGameIds;
   final bool isOrganizer;
 
+  /// Has been in any game (joined, backup, dropped out). Such players can
+  /// only be hidden, never deleted, so their history stays.
+  final bool hasHistory;
+
+  /// Hidden by the organizer (players.removed_at). Kept for ratings.
+  final bool removed;
+
   GroupPlayer copyWith({
     int? Function()? rating,
     Position? position,
     String? name,
     String? Function()? phone,
+    bool? removed,
   }) => GroupPlayer(
     id: id,
     name: name ?? this.name,
@@ -53,6 +63,8 @@ class GroupPlayer extends Equatable {
     gamesPlayed: gamesPlayed,
     playedGameIds: playedGameIds,
     isOrganizer: isOrganizer,
+    hasHistory: hasHistory,
+    removed: removed ?? this.removed,
   );
 
   @override
@@ -65,6 +77,8 @@ class GroupPlayer extends Equatable {
     gamesPlayed,
     playedGameIds,
     isOrganizer,
+    hasHistory,
+    removed,
   ];
 }
 

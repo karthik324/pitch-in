@@ -222,7 +222,7 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 
 - **groups**: id, name, created_by (user id), default_turf, default_kickoff, default_format, default_cost
 - **group_admins**: group_id, user_id (Supabase auth user), role (`owner` | `co_organizer`)
-- **players**: id, group_id, name, phone *(admins only via RLS; unique per group)*, preferred_position, user_id *(set only for organizers; links their login to their player profile)*
+- **players**: id, group_id, name, phone *(admins only via RLS; unique per group)*, preferred_position, user_id *(set only for organizers; links their login to their player profile)*, removed_at *(set when the organizer removes them; history kept)*
 - **player_ratings** *(admins only via RLS)*: player_id, manual_skill, elo_rating
 - **games**: id, group_id, turf, date_time, total_cost, slots, share_per_person, status (open / full / teams_made / played / settled)
 - **participations**: game_id, player_id, position, joined_at,
@@ -280,6 +280,8 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 - [x] Organizer login: **Google Sign-In** via Supabase Auth; a one-step setup links the organizer to their player profile and creates the group
 - [x] Admins stored in a **`group_admins` table** so co-organizers can be added later without a schema change
 - [x] Settings tab replaced by a **Group** tab (defaults, rules, profile, sign out)
+- [x] **Editing players:** the organizer can change any player's name and phone (and their own) from the player sheet or Group → You
+- [x] **Removing players:** anyone who has been in a game is only **hidden** (`removed_at`): past games, payments, teams and stats are kept, and joining again from a link (or adding the same phone by hand) brings them back. Players with no games can be **deleted** for good. The delete policy refuses anyone else, and the organizer's own profile
 
 ## 13. Open questions
 
