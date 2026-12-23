@@ -1,0 +1,6 @@
+# Copy to android/key.properties (gitignored) and fill in. See docs/RELEASE.md.
+# storeFile is an absolute path to the upload keystore, kept outside the repo.
+storeFile=/Users/you/keys/pitch-in-upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=
