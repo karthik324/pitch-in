@@ -142,8 +142,14 @@ class PlayersCubit extends Cubit<PlayersState> {
   PlayersCubit({
     required GroupRepository groups,
     required PlayersRepository players,
+    Stream<void> Function(String groupId)? changes,
+    bool Function()? signedIn,
+    Duration debounce = const Duration(milliseconds: 400),
   }) : _groups = groups,
        _repo = players,
+       _changesFor = changes,
+       _signedIn = signedIn ?? _always,
+       _debounce = debounce,
        super(const PlayersState()) {
     // The header shows the group name; keep it current after a rename in
     // the Group tab.
@@ -165,14 +171,26 @@ class PlayersCubit extends Cubit<PlayersState> {
   late final StreamSubscription<void> _renamed;
   late final StreamSubscription<void> _edited;
 
+  /// Live updates (players joining from the link), like the Games tab.
+  final Stream<void> Function(String groupId)? _changesFor;
+  final bool Function() _signedIn;
+  final Duration _debounce;
+  StreamSubscription<void>? _changes;
+  Timer? _debounceTimer;
+  static bool _always() => true;
+
   @override
   Future<void> close() {
     _renamed.cancel();
     _edited.cancel();
+    _debounceTimer?.cancel();
+    _changes?.cancel();
     return super.close();
   }
 
-  Future<void> load() async {
+  Future<void> load() => _load();
+
+  Future<void> _load({bool quiet = false}) async {
     if (state.group == null) {
       emit(state.copyWith(status: PlayersStatus.loading));
     }
@@ -194,9 +212,13 @@ class PlayersCubit extends Cubit<PlayersState> {
           pastGames: past,
         ),
       );
+      _changes ??= _changesFor?.call(group.id).listen((_) {
+        _debounceTimer?.cancel();
+        _debounceTimer = Timer(_debounce, _liveRefresh);
+      });
     } catch (e) {
       debugPrint('Players load failed: $e');
-      if (isClosed) return;
+      if (isClosed || quiet) return;
       // A failed pull-to-refresh keeps the list on screen.
       if (state.status == PlayersStatus.ready) {
         _fail(PlayersFailureKind.network);
@@ -207,6 +229,13 @@ class PlayersCubit extends Cubit<PlayersState> {
   }
 
   Future<void> refresh() => load();
+
+  /// After a live update: keeps the list on screen and stays quiet if it
+  /// fails. Skipped once signed out (deleting the account fires updates).
+  Future<void> _liveRefresh() async {
+    if (isClosed || !_signedIn()) return;
+    await _load(quiet: true);
+  }
 
   void filterBy(Position? position) =>
       emit(state.copyWith(filter: () => position));

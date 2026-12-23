@@ -144,6 +144,9 @@ GoRouter createRouter({
                   create: (_) => PlayersCubit(
                     groups: context.read<GroupRepository>(),
                     players: context.read<PlayersRepository>(),
+                    changes: context.read<GamesRepository>().changes,
+                    signedIn: () =>
+                        session.state.status != SessionStatus.signedOut,
                   )..load(),
                   child: const PlayersPage(),
                 ),

@@ -34,6 +34,8 @@ class SupabaseGamesRepository implements GamesRepository {
     return rows.map(GameMapper.fromRow).toList();
   }
 
+  static var _channelSeq = 0;
+
   @override
   Stream<void> changes(String groupId) {
     late final StreamController<void> out;
@@ -47,8 +49,10 @@ class SupabaseGamesRepository implements GamesRepository {
       onListen: () {
         // postgres_changes respects RLS, so participations from other
         // groups never arrive here.
+        // A unique topic per listener: the Games and Players tabs both
+        // follow the group, and two joins of one topic would clash.
         channel = _client
-            .channel('games-home:$groupId')
+            .channel('group-changes:$groupId:${_channelSeq++}')
             .onPostgresChanges(
               event: PostgresChangeEvent.all,
               schema: 'public',
