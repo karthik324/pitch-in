@@ -11,9 +11,13 @@ enum ParticipationState { active, dropped, replaced }
 
 enum PaymentStatus { unpaid, claimed, confirmed, notOwed }
 
-/// A dropout this close to kickoff is flagged as late (PLAN.md §4.3). Must
-/// match the database (`interval '12 hours'` in the drop-out RPCs).
-const kLateDropoutWindow = Duration(hours: 12);
+/// A dropout this many hours before kickoff is flagged as late (PLAN.md
+/// §4.3). Each group picks its own (`groups.late_dropout_hours`, read by
+/// `drop_out`); 12 is the default and 0 turns it off.
+const kDefaultLateDropoutHours = 12;
+
+/// The choices in Group → Group rules.
+const kLateDropoutChoices = [0, 2, 6, 12, 24, 48];
 
 /// Amounts are kept in paise so totals never pick up floating-point errors.
 typedef Paise = int;
@@ -58,7 +62,8 @@ class Participation extends Equatable {
   final int? backupOrder;
   final DateTime? droppedAt;
 
-  /// Dropped within 12 h of kickoff (a flag only; PLAN.md §4.3).
+  /// Dropped within the group's late-dropout window (a flag only; PLAN.md
+  /// §4.3).
   final bool lateDropout;
 
   /// Player id / name of whoever took this slot after a dropout.

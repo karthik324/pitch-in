@@ -27,9 +27,9 @@ abstract final class JoinCopy {
           '${_cap(organizer(d))} will move a backup into your slot. '
               "Once they do, you won't owe anything.",
       },
-      if (d.game.isMatchDay(now))
-        "It's less than 12 hours to kickoff, so this counts as a late "
-            'dropout.',
+      if (d.game.wouldBeLateDropout(now))
+        "It's less than ${d.game.lateDropoutHours} hours to kickoff, so "
+            'this counts as a late dropout.',
     ];
     return lines.join('\n\n');
   }

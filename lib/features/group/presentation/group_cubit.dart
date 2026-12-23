@@ -131,6 +131,21 @@ class GroupCubit extends Cubit<GroupState> {
     }
   }
 
+  Future<void> setLateDropout(int hours) async {
+    final before = state.settings;
+    if (before == null || hours == before.lateDropoutHours) return;
+    emit(state.copyWith(settings: before.copyWith(lateDropoutHours: hours)));
+    try {
+      await _repo.saveLateDropout(before.id, hours);
+    } on GroupFailure catch (f) {
+      _rollback(
+        before,
+        f,
+        (s) => s.copyWith(lateDropoutHours: before.lateDropoutHours),
+      );
+    }
+  }
+
   /// Undoes only the field that failed, so another change made meanwhile
   /// (e.g. a rename while a default was saving) isn't lost.
   void _rollback(

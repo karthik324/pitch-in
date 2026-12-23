@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,6 +111,14 @@ void main() {
       expect(empty.playerCount, 0);
       expect(empty.defaults.isEmpty, isTrue);
       expect(empty.myName, isNull);
+      expect(empty.lateDropoutHours, 12); // column default
+      final six = GroupMapper.fromRows({
+        'id': 'g1',
+        'name': 'New',
+        'late_dropout_hours': 6,
+        'players': <Object>[],
+      }, null);
+      expect(six.lateDropoutHours, 6);
     });
   });
 
@@ -145,7 +155,8 @@ void main() {
       expect(GroupCopy.meLine('+919876543210'), 'Organizer · +91 98765 43210');
       expect(GroupCopy.meLine('+447700900123'), 'Organizer · +447700900123');
       expect(GroupCopy.meLine(null), 'Organizer');
-      expect(GroupCopy.lateDropout, '12 h before kickoff');
+      expect(GroupCopy.lateDropout(12), '12 h before kickoff');
+      expect(GroupCopy.lateDropout(0), 'Off');
     });
 
     test('initials and name rules', () {
@@ -210,6 +221,23 @@ void main() {
       await cubit.load();
       await cubit.rename('Achappam');
       expect(cubit.state.settings!.name, 'Sunday Ballers');
+      expect(cubit.state.failureCount, 1);
+    });
+
+    test('late-dropout window saves; a failure rolls back', () async {
+      final repo = repoWith();
+      final cubit = GroupCubit(repo, players: FakePlayersRepository());
+      await cubit.load();
+      await cubit.setLateDropout(6);
+      expect(cubit.state.settings!.lateDropoutHours, 6);
+      expect(repo.savedLateDropout, [6]);
+
+      await cubit.setLateDropout(6); // unchanged: no save
+      expect(repo.savedLateDropout, [6]);
+
+      repo.saveFailure = const GroupFailure(network: true);
+      await cubit.setLateDropout(0);
+      expect(cubit.state.settings!.lateDropoutHours, 6);
       expect(cubit.state.failureCount, 1);
     });
 
@@ -521,6 +549,38 @@ void main() {
       expect(repo.savedDefaults.last.weekday, DateTime.saturday);
       expect(repo.savedDefaults.last.kickoff, const Kickoff(7, 0));
       expect(find.text('Sat · 7:00 AM'), findsOneWidget);
+    });
+
+    testWidgets('Late dropout after: pick a window, or turn it off', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.tap(find.text('Late dropout after'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('doesn’t change who pays'), findsOneWidget);
+      for (final label in ['Off', '2 h', '6 h', '12 h', '24 h', '48 h']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      final twelve = tester.getSemantics(
+        find.bySemanticsLabel('12 hours before kickoff'),
+      );
+      expect(twelve.flagsCollection.isSelected, Tristate.isTrue);
+      expect(
+        tester.getSize(find.bySemanticsLabel('6 hours before kickoff')).height,
+        greaterThanOrEqualTo(44),
+      );
+
+      await tester.tap(find.bySemanticsLabel('6 hours before kickoff'));
+      await tester.pumpAndSettle();
+      expect(repo.savedLateDropout, [6]);
+      expect(find.text('6 h before kickoff'), findsOneWidget);
+
+      await tester.tap(find.text('Late dropout after'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Off'));
+      await tester.pumpAndSettle();
+      expect(repo.savedLateDropout, [6, 0]);
+      expect(find.text('Off'), findsOneWidget);
     });
 
     testWidgets('a failed save shows a message and the old value', (

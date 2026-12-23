@@ -176,6 +176,14 @@ class FakeGroupRepository implements GroupRepository {
     if (saveFailure != null) throw saveFailure!;
   }
 
+  final savedLateDropout = <int>[];
+
+  @override
+  Future<void> saveLateDropout(String groupId, int hours) async {
+    savedLateDropout.add(hours);
+    if (saveFailure != null) throw saveFailure!;
+  }
+
   @override
   Stream<({String groupId, String name})> get renamed => _renamed.stream;
 }

@@ -51,6 +51,9 @@ abstract interface class GroupRepository {
   /// [GroupFailure].
   Future<void> saveDefaults(String groupId, GroupDefaults defaults);
 
+  /// The late-dropout window in hours (0 = off). Throws [GroupFailure].
+  Future<void> saveLateDropout(String groupId, int hours);
+
   /// Fires after a successful [rename], so other tabs can show the new name.
   Stream<({String groupId, String name})> get renamed;
 }

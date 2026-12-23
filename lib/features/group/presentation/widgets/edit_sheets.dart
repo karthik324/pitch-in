@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/rupee_input_formatter.dart';
 import '../../../../core/widgets/labeled_text_field.dart';
+import '../../../games/domain/game.dart';
 import '../../../games/domain/new_game.dart';
 import '../../../games/presentation/widgets/format_picker.dart';
 import '../../domain/group_settings.dart';
@@ -110,6 +111,9 @@ Future<void> showFormatSheet(BuildContext context) =>
 
 Future<void> showKickoffSheet(BuildContext context) =>
     _show(context, const _KickoffSheet());
+
+Future<void> showLateDropoutSheet(BuildContext context) =>
+    _show(context, const _LateDropoutSheet());
 
 int? _rupees(String text) {
   final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
@@ -278,6 +282,117 @@ class _FormatSheet extends StatelessWidget {
       title: 'Format',
       onClear: d.playersPerSide == null ? null : () => save(null),
       child: FormatPicker(selected: d.playersPerSide ?? -1, onChanged: save),
+    );
+  }
+}
+
+class _LateDropoutSheet extends StatelessWidget {
+  const _LateDropoutSheet();
+
+  static const _perRow = 3;
+  static const _gap = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<GroupCubit>();
+    final current =
+        cubit.state.settings?.lateDropoutHours ?? kDefaultLateDropoutHours;
+    final text = Theme.of(context).textTheme;
+    void save(int hours) {
+      cubit.setLateDropout(hours);
+      Navigator.of(context).pop();
+    }
+
+    return _SheetFrame(
+      title: 'Late dropout after',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Dropping out this close to kickoff is flagged as late. It '
+            'doesn’t change who pays. Past dropouts keep their flag.',
+            style: text.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final w = (constraints.maxWidth - _gap * (_perRow - 1)) / _perRow;
+              return Wrap(
+                spacing: _gap,
+                runSpacing: _gap,
+                children: [
+                  for (final h in kLateDropoutChoices)
+                    SizedBox(
+                      width: w,
+                      child: _ChoiceTile(
+                        label: h == 0 ? 'Off' : '$h h',
+                        semanticsLabel: h == 0
+                            ? 'Off'
+                            : '$h hours before kickoff',
+                        selected: h == current,
+                        onTap: () => save(h),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One option tile (same look as the format picker).
+class _ChoiceTile extends StatelessWidget {
+  const _ChoiceTile({
+    required this.label,
+    required this.semanticsLabel,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final String semanticsLabel;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final radius = BorderRadius.circular(AppRadius.input);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? c.brand : c.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? c.brand : c.inputBorder,
+            width: AppSizes.borderThick,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: SizedBox(
+            height: 52,
+            child: Center(
+              child: Text(
+                label,
+                style: text.titleMedium!.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: selected ? c.onBrand : c.ink,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
