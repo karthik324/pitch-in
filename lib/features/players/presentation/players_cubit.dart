@@ -144,15 +144,22 @@ class PlayersCubit extends Cubit<PlayersState> {
         emit(state.copyWith(group: g.copyWith(name: r.name)));
       }
     });
+    // Name/phone edits, including the organizer's own from the Group tab.
+    _edited = players.edited.listen((e) {
+      final p = state.player(e.id);
+      if (p != null) _replace(p.copyWith(name: e.name, phone: () => e.phone));
+    });
   }
 
   final GroupRepository _groups;
   final PlayersRepository _repo;
   late final StreamSubscription<void> _renamed;
+  late final StreamSubscription<void> _edited;
 
   @override
   Future<void> close() {
     _renamed.cancel();
+    _edited.cancel();
     return super.close();
   }
 
@@ -248,6 +255,12 @@ class PlayersCubit extends Cubit<PlayersState> {
     if (isClosed) return;
     emit(state.copyWith(players: sortPlayers([...state.players, player])));
   }
+
+  /// Saves a new name and phone. Throws [PlayersFailure] so the edit sheet
+  /// can show the error next to the form. The list updates from
+  /// [PlayersRepository.edited].
+  Future<void> edit(String playerId, {required String name, String? phone}) =>
+      _repo.updatePlayer(playerId, name: name, phone: phone);
 
   void _replace(GroupPlayer p) => emit(
     state.copyWith(

@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../../../core/formatting/formatters.dart';
+import '../../../core/phone/phone_number.dart';
 import '../../games/domain/game.dart';
 import '../../games/domain/new_game.dart';
 
@@ -43,10 +44,7 @@ abstract final class GroupCopy {
       '$players ${players == 1 ? 'player' : 'players'} · you organize';
 
   /// "+919876543210" → "+91 98765 43210"; other numbers as stored.
-  static String phone(String phone) {
-    final m = RegExp(r'^\+91(\d{5})(\d{5})$').firstMatch(phone);
-    return m == null ? phone : '+91 ${m[1]} ${m[2]}';
-  }
+  static String phone(String phone) => PhoneNumber.display(phone);
 
   /// "Organizer · +91 98765 43210".
   static String meLine(String? phone) =>

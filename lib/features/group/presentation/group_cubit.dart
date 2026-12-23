@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../games/domain/new_game.dart';
+import '../../players/domain/players_repository.dart';
 import '../domain/group_repository.dart';
 import '../domain/group_settings.dart';
 
@@ -43,9 +46,31 @@ class GroupState extends Equatable {
 /// Group tab (Group.dc.html): name, game defaults, rules, profile.
 /// Changes show at once and roll back if the save fails.
 class GroupCubit extends Cubit<GroupState> {
-  GroupCubit(this._repo) : super(const GroupState());
+  GroupCubit(this._repo, {required PlayersRepository players})
+    : _players = players,
+      super(const GroupState()) {
+    // The organizer's own profile, edited here or from the Players tab.
+    _edited = players.edited.listen((e) {
+      final s = state.settings;
+      if (!e.isMe || s == null || isClosed) return;
+      emit(
+        state.copyWith(
+          settings: s.copyWith(myName: e.name, myPhone: () => e.phone),
+        ),
+      );
+    });
+  }
 
   final GroupRepository _repo;
+  final PlayersRepository _players;
+  late final StreamSubscription<PlayerEdit> _edited;
+
+  @override
+  Future<void> close() {
+    _edited.cancel();
+    return super.close();
+  }
+
   String? _groupId;
 
   Future<void> load() async {
@@ -82,6 +107,17 @@ class GroupCubit extends Cubit<GroupState> {
     } on GroupFailure catch (f) {
       _rollback(before, f, (s) => s.copyWith(name: before.name));
     }
+  }
+
+  /// Saves the organizer's own name and phone. Throws [PlayersFailure] so
+  /// the edit sheet can show it; the card updates from
+  /// [PlayersRepository.edited].
+  Future<void> editMe({required String name, required String phone}) async {
+    final id = state.settings?.myPlayerId;
+    if (id == null) {
+      throw const PlayersFailure(PlayersFailureKind.unknown);
+    }
+    await _players.updatePlayer(id, name: name, phone: phone);
   }
 
   Future<void> saveDefaults(GroupDefaults defaults) async {

@@ -35,4 +35,10 @@ abstract final class PhoneNumber {
     }
     return n;
   }
+
+  /// For showing: "+919876543210" → "+91 98765 43210". Others unchanged.
+  static String display(String normalized) {
+    final m = RegExp(r'^\+91(\d{5})(\d{5})$').firstMatch(normalized);
+    return m == null ? normalized : '+91 ${m[1]} ${m[2]}';
+  }
 }

@@ -318,11 +318,15 @@ class YouCard extends StatelessWidget {
     required this.name,
     required this.subtitle,
     required this.onSignOut,
+    this.onEdit,
   });
 
   final String name;
   final String subtitle;
   final VoidCallback onSignOut;
+
+  /// Null hides the pencil (no profile to edit).
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -361,6 +365,16 @@ class YouCard extends StatelessWidget {
               ],
             ),
           ),
+          if (onEdit != null)
+            IconButton(
+              tooltip: 'Edit your name and phone',
+              onPressed: onEdit,
+              style: IconButton.styleFrom(
+                foregroundColor: c.inkMuted,
+                fixedSize: const Size.square(AppSizes.minTouch),
+              ),
+              icon: const Icon(LucideIcons.pencil, size: 18),
+            ),
           OutlinedButton(
             onPressed: onSignOut,
             style: OutlinedButton.styleFrom(

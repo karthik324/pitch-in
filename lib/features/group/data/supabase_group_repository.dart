@@ -64,7 +64,7 @@ class SupabaseGroupRepository implements GroupRepository {
           .single(),
       _client
           .from('players')
-          .select('name, phone')
+          .select('id, name, phone')
           .eq('group_id', groupId)
           .eq('user_id', userId)
           .maybeSingle(),
@@ -122,6 +122,7 @@ abstract final class GroupMapper {
       name: group['name'] as String,
       playerCount: count,
       defaults: GameMapper.defaultsFromRow(group),
+      myPlayerId: me?['id'] as String?,
       myName: me?['name'] as String?,
       myPhone: me?['phone'] as String?,
     );

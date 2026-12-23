@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/env.dart';
 import '../../../group/domain/group_repository.dart';
+import '../../../players/domain/players_repository.dart';
 import '../../domain/game.dart';
 import '../../domain/game_messages.dart';
 import '../../domain/game_summary.dart';
@@ -56,6 +57,7 @@ class HomeCubit extends Cubit<HomeState> {
     DateTime Function()? clock,
     Uri? Function(String gameId)? joinLinkFor,
     bool Function()? signedIn,
+    Stream<PlayerEdit>? playerEdits,
     Duration debounce = const Duration(milliseconds: 400),
   }) : _groups = groups,
        _games = games,
@@ -63,7 +65,15 @@ class HomeCubit extends Cubit<HomeState> {
        _joinLinkFor = joinLinkFor ?? Env.joinLink,
        _signedIn = signedIn ?? _always,
        _debounce = debounce,
-       super(const HomeState());
+       super(const HomeState()) {
+    // The greeting uses the organizer's own name; follow edits to it.
+    _edits = playerEdits?.listen((e) {
+      final g = state.group;
+      if (e.isMe && g != null && !isClosed) {
+        emit(state.copyWith(group: g.copyWith(organizerName: e.name)));
+      }
+    });
+  }
 
   final GroupRepository _groups;
   final GamesRepository _games;
@@ -74,6 +84,7 @@ class HomeCubit extends Cubit<HomeState> {
   final Duration _debounce;
 
   StreamSubscription<void>? _changes;
+  StreamSubscription<PlayerEdit>? _edits;
   Timer? _debounceTimer;
 
   Future<void> load() async {
@@ -134,6 +145,7 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> close() async {
     _debounceTimer?.cancel();
     await _changes?.cancel();
+    await _edits?.cancel();
     return super.close();
   }
 }

@@ -16,10 +16,10 @@ class CurrentGroup extends Equatable {
   /// The signed-in organizer's own player name in this group.
   final String? organizerName;
 
-  CurrentGroup copyWith({String? name}) => CurrentGroup(
+  CurrentGroup copyWith({String? name, String? organizerName}) => CurrentGroup(
     id: id,
     name: name ?? this.name,
-    organizerName: organizerName,
+    organizerName: organizerName ?? this.organizerName,
   );
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:pitch_in/features/games/domain/game.dart';
 import 'package:pitch_in/features/players/domain/group_player.dart';
 import 'package:pitch_in/features/players/domain/player_stats.dart';
@@ -33,6 +35,11 @@ class FakePlayersRepository implements PlayersRepository {
   bool failFetch = false;
   final ratings = <(String, int?)>[];
   final positions = <(String, Position)>[];
+  final edits = <PlayerEdit>[];
+  final _edited = StreamController<PlayerEdit>.broadcast();
+
+  /// The organizer's own player id, for [PlayerEdit.isMe].
+  String? meId;
 
   void _maybeFail() {
     final f = failNext;
@@ -90,4 +97,32 @@ class FakePlayersRepository implements PlayersRepository {
     players.add(p);
     return p;
   }
+
+  @override
+  Future<void> updatePlayer(
+    String playerId, {
+    required String name,
+    String? phone,
+  }) async {
+    _maybeFail();
+    if (phone != null &&
+        players.any((p) => p.id != playerId && p.phone == phone)) {
+      throw const PlayersFailure(PlayersFailureKind.duplicatePhone);
+    }
+    final i = players.indexWhere((p) => p.id == playerId);
+    if (i >= 0) {
+      players[i] = players[i].copyWith(name: name, phone: () => phone);
+    }
+    final e = (
+      id: playerId,
+      name: name,
+      phone: phone,
+      isMe: playerId == meId || (i >= 0 && players[i].isOrganizer),
+    );
+    edits.add(e);
+    _edited.add(e);
+  }
+
+  @override
+  Stream<PlayerEdit> get edited => _edited.stream;
 }

@@ -82,6 +82,7 @@ GoRouter createRouter({
                     games: context.read<GamesRepository>(),
                     signedIn: () =>
                         session.state.status != SessionStatus.signedOut,
+                    playerEdits: context.read<PlayersRepository>().edited,
                   )..load(),
                   child: const GamesHomePage(),
                 ),
@@ -154,8 +155,10 @@ GoRouter createRouter({
               GoRoute(
                 path: Routes.group,
                 builder: (context, _) => BlocProvider(
-                  create: (_) =>
-                      GroupCubit(context.read<GroupRepository>())..load(),
+                  create: (_) => GroupCubit(
+                    context.read<GroupRepository>(),
+                    players: context.read<PlayersRepository>(),
+                  )..load(),
                   child: const GroupPage(),
                 ),
               ),
