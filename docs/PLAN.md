@@ -55,7 +55,7 @@
 - **Who pays when someone backs out:**
   - **A backup (or someone the organizer finds) takes the slot:** the replacement pays the share. The player who dropped out owes nothing.
   - **Nobody takes the slot:** the **player who dropped out pays the share**, whenever they dropped out.
-- **Match-day cut-off = 12 hours before kickoff.** Dropping out after this is marked a **late dropout** and the organizer gets an urgent alert, since there's little time left to find a replacement.
+- **Match-day cut-off = 12 hours before kickoff** by default; each group can change it (Off, 2, 6, 12, 24 or 48 h) in Group → Group rules. Dropping out after this is marked a **late dropout** and the organizer gets an urgent alert, since there's little time left to find a replacement.
 - If the count is odd or there are empty slots near game time, the app warns the organizer, who is responsible for finding players to make it even.
 
 ### 4.4 Payment tracking (no in-app payments for now)
@@ -220,7 +220,7 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 
 ## 9. Data model (draft)
 
-- **groups**: id, name, created_by (user id), default_turf, default_kickoff, default_format, default_cost
+- **groups**: id, name, created_by (user id), default_turf, default_kickoff, default_format, default_cost, late_dropout_hours *(default 12; 0 = off)*
 - **group_admins**: group_id, user_id (Supabase auth user), role (`owner` | `co_organizer`)
 - **players**: id, group_id, name, phone *(admins only via RLS; unique per group)*, preferred_position, user_id *(set only for organizers; links their login to their player profile)*, removed_at *(set when the organizer removes them; history kept)*
 - **player_ratings** *(admins only via RLS)*: player_id, manual_skill, elo_rating
@@ -240,7 +240,7 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 - Dropped and replaced → `not_owed` (the replacement now owes it).
 - Dropped, not replaced → **still owes** the share (any time).
 - Backup never swapped in → `not_owed`.
-- Dropped within 12 hours of kickoff → also flagged `late_dropout` (for alerts and, later, stats).
+- Dropped within the group's late-dropout window (12 hours by default) → also flagged `late_dropout` (for alerts and, later, stats).
 
 ## 10. Milestones
 
@@ -270,7 +270,7 @@ int _posGap(List<Player> a, List<Player> b) => ['GK', 'DEF', 'MID', 'FWD']
 - [x] Ratings: **organizer-only**
 - [x] Player count: even number of slots; extra people go on a **Backup** list and are swapped in if someone backs out; the organizer finds players if there are too few
 - [x] Share per person: **fixed**. A dropout pays unless someone takes their slot
-- [x] Match-day cut-off: **12 hours before kickoff**. In this version it **only flags late dropouts**; it doesn't block dropping out or change payments
+- [x] Match-day cut-off: **12 hours before kickoff** by default, **changeable per group** (Group → Group rules; Off turns it off). Each dropout is flagged when it happens, so a change doesn't relabel past ones. In this version it **only flags late dropouts**; it doesn't block dropping out or change payments
 - [x] Phone numbers: **trusted**, no OTP verification for now
 - [x] WhatsApp: **no Business API**; the app writes messages and the organizer copies or shares them into the group
 - [x] Backup swap: **automatic** when there's one backup; with several, the first in line is pre-selected and the **organizer chooses**

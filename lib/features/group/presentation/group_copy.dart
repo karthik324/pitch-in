@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 
 import '../../../core/formatting/formatters.dart';
 import '../../../core/phone/phone_number.dart';
-import '../../games/domain/game.dart';
 import '../../games/domain/new_game.dart';
 
 /// Labels for the Group tab (Group.dc.html).
@@ -50,6 +49,7 @@ abstract final class GroupCopy {
   static String meLine(String? phone) =>
       phone == null ? 'Organizer' : 'Organizer · ${GroupCopy.phone(phone)}';
 
-  static String get lateDropout =>
-      '${kLateDropoutWindow.inHours} h before kickoff';
+  /// "12 h before kickoff", or "Off" for 0.
+  static String lateDropout(int hours) =>
+      hours == 0 ? 'Off' : '$hours h before kickoff';
 }

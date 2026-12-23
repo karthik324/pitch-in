@@ -17,6 +17,9 @@ abstract final class JoinMapper {
         slots: (g['slots'] as num).toInt(),
         sharePerPerson: GameMapper.toPaise(g['share_per_person']),
         status: GameMapper.gameStatusFromDb(g['status'] as String),
+        lateDropoutHours:
+            (g['late_dropout_hours'] as num?)?.toInt() ??
+            kDefaultLateDropoutHours,
       ),
       groupName: json['group_name'] as String? ?? '',
       organizerName: _nonBlank(json['organizer_name']),

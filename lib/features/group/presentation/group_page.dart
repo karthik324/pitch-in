@@ -140,9 +140,10 @@ class GroupPage extends StatelessWidget {
           const SizedBox(height: 6),
           SettingsList(
             children: [
-              InfoRow(
+              SettingRow(
                 label: 'Late dropout after',
-                value: GroupCopy.lateDropout,
+                value: GroupCopy.lateDropout(s.lateDropoutHours),
+                onTap: () => showLateDropoutSheet(context),
               ),
               const InfoRow(label: 'Dropouts pay unless their slot is filled'),
             ],

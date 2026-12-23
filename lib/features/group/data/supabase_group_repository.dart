@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../games/data/game_mapper.dart';
+import '../../games/domain/game.dart';
 import '../../games/domain/new_game.dart';
 import '../domain/group_repository.dart';
 import '../domain/group_settings.dart';
@@ -59,7 +60,9 @@ class SupabaseGroupRepository implements GroupRepository {
       _client
           .from('groups')
           // players(count): PostgREST's embedded row count.
-          .select('id, name, $_defaultColumns, players(count)')
+          .select(
+            'id, name, $_defaultColumns, late_dropout_hours, players(count)',
+          )
           .eq('id', groupId)
           .isFilter('players.removed_at', null)
           .single(),
@@ -89,6 +92,14 @@ class SupabaseGroupRepository implements GroupRepository {
     () => _client
         .from('groups')
         .update(GameMapper.defaultsToRow(defaults))
+        .eq('id', groupId),
+  );
+
+  @override
+  Future<void> saveLateDropout(String groupId, int hours) => _guard(
+    () => _client
+        .from('groups')
+        .update({'late_dropout_hours': hours})
         .eq('id', groupId),
   );
 
@@ -126,6 +137,9 @@ abstract final class GroupMapper {
       myPlayerId: me?['id'] as String?,
       myName: me?['name'] as String?,
       myPhone: me?['phone'] as String?,
+      lateDropoutHours:
+          (group['late_dropout_hours'] as num?)?.toInt() ??
+          kDefaultLateDropoutHours,
     );
   }
 }

@@ -6,7 +6,11 @@ import 'package:pitch_in/features/join/domain/join_page_data.dart';
 import 'package:pitch_in/features/join/domain/join_repository.dart';
 import 'package:pitch_in/features/join/presentation/join_copy.dart';
 
-Map<String, dynamic> json({Map<String, dynamic>? me, List? participants}) => {
+Map<String, dynamic> json({
+  Map<String, dynamic>? me,
+  List? participants,
+  int? lateHours,
+}) => {
   'game': {
     'id': 'g1',
     'turf': 'Machaxi',
@@ -14,6 +18,7 @@ Map<String, dynamic> json({Map<String, dynamic>? me, List? participants}) => {
     'slots': 16,
     'share_per_person': 188,
     'status': 'open',
+    'late_dropout_hours': ?lateHours,
   },
   'group_name': 'Sunday Ballers',
   'organizer_name': 'Karthik',
@@ -33,8 +38,13 @@ Map<String, dynamic> row(String id, String name, String role, {int? order}) => {
 JoinPageData data({
   List<Map<String, dynamic>> backups = const [],
   Map<String, dynamic>? me,
+  int? lateHours,
 }) => JoinMapper.fromJson(
-  json(participants: [row('a', 'Karthik', 'confirmed'), ...backups], me: me),
+  json(
+    participants: [row('a', 'Karthik', 'confirmed'), ...backups],
+    me: me,
+    lateHours: lateHours,
+  ),
 );
 
 Map<String, dynamic> me({
@@ -73,6 +83,8 @@ void main() {
       expect(d.confirmed.map((p) => p.name), ['Karthik']);
       expect(d.backups.map((p) => p.name), ['Arjun', 'Zed']);
       expect(d.slotsLeft, 15);
+      expect(d.game.lateDropoutHours, 12); // older function: the default
+      expect(JoinMapper.fromJson(json(lateHours: 6)).game.lateDropoutHours, 6);
       expect(d.joinsAsBackup, isTrue);
       expect(d.me!.isBackup, isTrue);
       expect(d.me!.position, Position.fwd);
@@ -104,14 +116,16 @@ void main() {
 
   group('JoinGame', () {
     final kickoff = DateTime(2026, 12, 12, 20);
-    JoinGame game([GameStatus s = GameStatus.open]) => JoinGame(
-      id: 'g',
-      turf: 't',
-      dateTime: kickoff,
-      slots: 16,
-      sharePerPerson: 100,
-      status: s,
-    );
+    JoinGame game([GameStatus s = GameStatus.open, int lateHours = 12]) =>
+        JoinGame(
+          id: 'g',
+          turf: 't',
+          dateTime: kickoff,
+          slots: 16,
+          sharePerPerson: 100,
+          status: s,
+          lateDropoutHours: lateHours,
+        );
 
     test('closes at kickoff or once played', () {
       expect(
@@ -123,14 +137,17 @@ void main() {
       expect(game(GameStatus.teamsMade).isClosed(DateTime(2026)), isFalse);
     });
 
-    test('match day is the last 12 hours', () {
+    test('a dropout is late inside the group\'s window', () {
+      DateTime before(int h) => kickoff.subtract(Duration(hours: h));
+      expect(game().wouldBeLateDropout(before(13)), isFalse);
+      expect(game().wouldBeLateDropout(before(11)), isTrue);
+      final six = game(GameStatus.open, 6);
+      expect(six.wouldBeLateDropout(before(7)), isFalse);
+      expect(six.wouldBeLateDropout(before(5)), isTrue);
+      final off = game(GameStatus.open, 0);
       expect(
-        game().isMatchDay(kickoff.subtract(const Duration(hours: 13))),
+        off.wouldBeLateDropout(kickoff.subtract(const Duration(minutes: 1))),
         isFalse,
-      );
-      expect(
-        game().isMatchDay(kickoff.subtract(const Duration(hours: 11))),
-        isTrue,
       );
     });
   });
@@ -170,6 +187,25 @@ void main() {
       final text = JoinCopy.dropOutConsequence(d, late);
       expect(text, startsWith('Karthik will move a backup into your slot.'));
       expect(text, contains('late dropout'));
+    });
+
+    test('the late note uses the group\'s hours, and goes when off', () {
+      final threeHoursBefore = DateTime.utc(2026, 12, 12, 11, 30).toLocal();
+      expect(
+        JoinCopy.dropOutConsequence(
+          data(me: me(), lateHours: 6),
+          threeHoursBefore,
+        ),
+        contains("It's less than 6 hours to kickoff"),
+      );
+      expect(
+        JoinCopy.dropOutConsequence(data(me: me(), lateHours: 0), late),
+        isNot(contains('late dropout')),
+      );
+      expect(
+        JoinCopy.dropOutConsequence(data(me: me(), lateHours: 2), early),
+        isNot(contains('late dropout')),
+      );
     });
 
     test('a backup leaving owes nothing', () {

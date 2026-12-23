@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../games/domain/game.dart';
 import '../../games/domain/new_game.dart';
 
 /// Same limit as the database (groups.name).
@@ -15,6 +16,7 @@ class GroupSettings extends Equatable {
     this.myPlayerId,
     this.myName,
     this.myPhone,
+    this.lateDropoutHours = kDefaultLateDropoutHours,
   });
 
   final String id;
@@ -29,11 +31,15 @@ class GroupSettings extends Equatable {
   /// Normalized, e.g. "+919876543210".
   final String? myPhone;
 
+  /// Group rule: a dropout this many hours before kickoff is late; 0 = off.
+  final int lateDropoutHours;
+
   GroupSettings copyWith({
     String? name,
     GroupDefaults? defaults,
     String? myName,
     String? Function()? myPhone,
+    int? lateDropoutHours,
   }) => GroupSettings(
     id: id,
     name: name ?? this.name,
@@ -42,6 +48,7 @@ class GroupSettings extends Equatable {
     myPlayerId: myPlayerId,
     myName: myName ?? this.myName,
     myPhone: myPhone != null ? myPhone() : this.myPhone,
+    lateDropoutHours: lateDropoutHours ?? this.lateDropoutHours,
   );
 
   @override
@@ -53,6 +60,7 @@ class GroupSettings extends Equatable {
     myPlayerId,
     myName,
     myPhone,
+    lateDropoutHours,
   ];
 }
 

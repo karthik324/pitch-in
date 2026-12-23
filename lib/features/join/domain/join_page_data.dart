@@ -52,6 +52,7 @@ class JoinGame extends Equatable {
     required this.slots,
     required this.sharePerPerson,
     required this.status,
+    this.lateDropoutHours = kDefaultLateDropoutHours,
   });
 
   final String id;
@@ -60,6 +61,9 @@ class JoinGame extends Equatable {
   final int slots;
   final Paise sharePerPerson;
   final GameStatus status;
+
+  /// The group's late-dropout window; 0 = off.
+  final int lateDropoutHours;
 
   int get playersPerSide => slots ~/ 2;
 
@@ -70,9 +74,10 @@ class JoinGame extends Equatable {
       status == GameStatus.settled ||
       !now.isBefore(dateTime);
 
-  /// Within [kLateDropoutWindow] of kickoff a dropout is flagged as late.
-  bool isMatchDay(DateTime now) =>
-      dateTime.difference(now) < kLateDropoutWindow;
+  /// Dropping out now would be flagged as late (as `drop_out` decides).
+  bool wouldBeLateDropout(DateTime now) =>
+      lateDropoutHours > 0 &&
+      dateTime.difference(now) < Duration(hours: lateDropoutHours);
 
   @override
   List<Object?> get props => [
@@ -82,6 +87,7 @@ class JoinGame extends Equatable {
     slots,
     sharePerPerson,
     status,
+    lateDropoutHours,
   ];
 }
 
