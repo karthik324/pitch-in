@@ -26,6 +26,8 @@ abstract final class PlayersMapper {
       gamesPlayed: played.length,
       playedGameIds: played,
       isOrganizer: row['user_id'] != null,
+      hasHistory: parts.isNotEmpty,
+      removed: row['removed_at'] != null,
     );
   }
 

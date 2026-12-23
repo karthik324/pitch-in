@@ -61,6 +61,7 @@ class SupabaseGroupRepository implements GroupRepository {
           // players(count): PostgREST's embedded row count.
           .select('id, name, $_defaultColumns, players(count)')
           .eq('id', groupId)
+          .isFilter('players.removed_at', null)
           .single(),
       _client
           .from('players')

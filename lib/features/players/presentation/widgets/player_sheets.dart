@@ -16,6 +16,7 @@ import '../players_cubit.dart';
 import 'edit_player_sheet.dart';
 import 'player_fields.dart';
 import 'player_row.dart';
+import 'remove_player_dialog.dart';
 import 'rating_picker.dart';
 
 /// Tapping a player: rating, position, phone. Every change saves at once;
@@ -157,6 +158,25 @@ class _PlayerSheet extends StatelessWidget {
                 ],
               ),
             ],
+            if (!p.isOrganizer) ...[
+              const SizedBox(height: AppSpacing.blockGapLg),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => confirmRemovePlayer(
+                    context,
+                    p,
+                    closeSheet: () => Navigator.of(context).pop(),
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: c.danger,
+                    minimumSize: const Size(0, AppSizes.minTouch),
+                  ),
+                  icon: const Icon(LucideIcons.userMinus, size: 18),
+                  label: const Text('Remove from group'),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -216,7 +236,7 @@ class _AddPlayerSheetState extends State<_AddPlayerSheet> {
     final messenger = ScaffoldMessenger.of(context);
     final name = _name.text.trim();
     try {
-      await context.read<PlayersCubit>().add(
+      final added = await context.read<PlayersCubit>().add(
         name: name,
         phone: PhoneNumber.parse(_phone.text),
         position: _position,
@@ -225,7 +245,15 @@ class _AddPlayerSheetState extends State<_AddPlayerSheet> {
       navigator.pop();
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('$name added')));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              added != null && added.restored
+                  ? '${added.player.name} is back, with their past games'
+                  : '$name added',
+            ),
+          ),
+        );
     } on PlayersFailure catch (f) {
       if (!mounted) return;
       setState(() {

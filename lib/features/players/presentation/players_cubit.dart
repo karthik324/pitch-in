@@ -25,6 +25,7 @@ class PlayersState extends Equatable {
     this.elo = const {},
     this.pastGames = const [],
     this.stats = const {},
+    this.removed = const [],
   });
 
   final PlayersStatus status;
@@ -54,6 +55,10 @@ class PlayersState extends Equatable {
   /// Record and streak by player id, from [ratedGames] and [pastGames].
   final Map<String, PlayerStats> stats;
 
+  /// Players the organizer removed: not listed, but their manual ratings
+  /// still seed [elo], as they do for team balancing.
+  final List<GroupPlayer> removed;
+
   List<GroupPlayer> get visible => filter == null
       ? players
       : [
@@ -73,11 +78,13 @@ class PlayersState extends Equatable {
     int? failureCount,
     List<RatedGame>? ratedGames,
     List<PastGame>? pastGames,
+    List<GroupPlayer>? removed,
   }) {
     final nextPlayers = players ?? this.players;
+    final nextRemoved = removed ?? this.removed;
     final nextGames = ratedGames ?? this.ratedGames;
     final nextPast = pastGames ?? this.pastGames;
-    final recompute = players != null || ratedGames != null;
+    final recompute = players != null || ratedGames != null || removed != null;
     final recomputeStats = recompute || pastGames != null;
     return PlayersState(
       status: status ?? this.status,
@@ -87,7 +94,7 @@ class PlayersState extends Equatable {
       failure: failure ?? this.failure,
       failureCount: failureCount ?? this.failureCount,
       ratedGames: nextGames,
-      elo: recompute ? _elo(nextGames, nextPlayers) : elo,
+      elo: recompute ? _elo(nextGames, [...nextPlayers, ...nextRemoved]) : elo,
       pastGames: nextPast,
       stats: recomputeStats
           ? playerStats(
@@ -96,6 +103,7 @@ class PlayersState extends Equatable {
               pastGames: nextPast,
             )
           : stats,
+      removed: nextRemoved,
     );
   }
 
@@ -124,6 +132,7 @@ class PlayersState extends Equatable {
     elo,
     pastGames,
     stats,
+    removed,
   ];
 }
 
@@ -169,7 +178,7 @@ class PlayersCubit extends Cubit<PlayersState> {
     }
     try {
       final group = state.group ?? await _groups.currentGroup();
-      final (players, games, past) = await (
+      final (everyone, games, past) = await (
         _repo.fetchPlayers(group.id),
         _repo.fetchRatedGames(group.id),
         _repo.fetchPastGames(group.id),
@@ -179,7 +188,8 @@ class PlayersCubit extends Cubit<PlayersState> {
         state.copyWith(
           status: PlayersStatus.ready,
           group: group,
-          players: sortPlayers(players),
+          players: sortPlayers(everyone.where((p) => !p.removed)),
+          removed: [...everyone.where((p) => p.removed)],
           ratedGames: games,
           pastGames: past,
         ),
@@ -233,9 +243,10 @@ class PlayersCubit extends Cubit<PlayersState> {
   /// don't jump while the organizer is rating).
   void resort() => emit(state.copyWith(players: sortPlayers(state.players)));
 
-  /// Adds a player. Throws [PlayersFailure] so the add sheet can show the
-  /// error next to the form.
-  Future<void> add({
+  /// Adds a player, or brings back a removed one with the same phone
+  /// (returned, so the sheet can say so). Throws [PlayersFailure] so the
+  /// add sheet can show the error next to the form.
+  Future<AddedPlayer?> add({
     required String name,
     String? phone,
     Position? position,
@@ -245,16 +256,88 @@ class PlayersCubit extends Cubit<PlayersState> {
     if (group == null) {
       throw const PlayersFailure(PlayersFailureKind.unknown);
     }
-    final player = await _repo.addPlayer(
+    final added = await _repo.addPlayer(
       groupId: group.id,
       name: name,
       phone: phone,
       position: position,
       rating: rating,
     );
-    if (isClosed) return;
-    emit(state.copyWith(players: sortPlayers([...state.players, player])));
+    if (isClosed) return added;
+    final p = added.player.copyWith(removed: false);
+    emit(
+      state.copyWith(
+        players: sortPlayers([...state.players.where((x) => x.id != p.id), p]),
+        removed: [...state.removed.where((x) => x.id != p.id)],
+      ),
+    );
+    return added;
   }
+
+  /// Hides a player (they've been in games, so their history stays).
+  /// Returns false if it didn't save; the page shows why.
+  Future<bool> remove(String playerId) async {
+    final p = state.player(playerId);
+    if (p == null || p.isOrganizer) return false;
+    _hide(p);
+    try {
+      await _repo.removePlayer(playerId);
+      return true;
+    } on PlayersFailure catch (f) {
+      if (isClosed) return false;
+      _show(p);
+      _fail(f.kind);
+      return false;
+    }
+  }
+
+  /// Undo for [remove].
+  Future<void> undoRemove(String playerId) async {
+    final p = state.removed.where((x) => x.id == playerId).firstOrNull;
+    if (p == null) return;
+    _show(p);
+    try {
+      await _repo.restorePlayer(playerId);
+    } on PlayersFailure catch (f) {
+      if (isClosed) return;
+      _hide(p);
+      _fail(f.kind);
+    }
+  }
+
+  /// Deletes a player who has never been in a game. Returns false if it
+  /// didn't happen (offline, or they've joined a game since).
+  Future<bool> delete(String playerId) async {
+    final p = state.player(playerId);
+    if (p == null || p.isOrganizer || p.hasHistory) return false;
+    emit(state.copyWith(players: [...state.players.where((x) => x != p)]));
+    try {
+      await _repo.deletePlayer(playerId);
+      return true;
+    } on PlayersFailure catch (f) {
+      if (isClosed) return false;
+      emit(state.copyWith(players: sortPlayers([...state.players, p])));
+      _fail(f.kind);
+      return false;
+    }
+  }
+
+  void _hide(GroupPlayer p) => emit(
+    state.copyWith(
+      players: [...state.players.where((x) => x.id != p.id)],
+      removed: [...state.removed, p.copyWith(removed: true)],
+    ),
+  );
+
+  void _show(GroupPlayer p) => emit(
+    state.copyWith(
+      players: sortPlayers([
+        ...state.players.where((x) => x.id != p.id),
+        p.copyWith(removed: false),
+      ]),
+      removed: [...state.removed.where((x) => x.id != p.id)],
+    ),
+  );
 
   /// Saves a new name and phone. Throws [PlayersFailure] so the edit sheet
   /// can show the error next to the form. The list updates from
