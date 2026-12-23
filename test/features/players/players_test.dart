@@ -250,7 +250,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Skill rating'), findsOneWidget);
       expect(find.text('Only you see this'), findsOneWidget);
-      expect(find.text('+919000000001'), findsOneWidget);
+      expect(find.text('+91 90000 00001'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(OutlinedButton, '6'));
       await tester.pump();

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -14,13 +13,13 @@ import '../../domain/player_stats.dart';
 import '../../domain/players_repository.dart';
 import '../../domain/results_ratings.dart';
 import '../players_cubit.dart';
+import 'edit_player_sheet.dart';
+import 'player_fields.dart';
 import 'player_row.dart';
 import 'rating_picker.dart';
 
-/// Same limit as the database (players.name).
-const kMaxPlayerName = 40;
-
-/// Tapping a player: rating, position, phone. Every change saves at once.
+/// Tapping a player: rating, position, phone. Every change saves at once;
+/// the pencil edits name and phone.
 Future<void> showPlayerSheet(BuildContext context, String playerId) async {
   final cubit = context.read<PlayersCubit>();
   final launcher = context.read<LinkLauncher>();
@@ -60,8 +59,35 @@ class _PlayerSheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(p.name, style: text.titleLarge),
-            Text(PlayerRow.subtitle(p), style: text.bodySmall),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(p.name, style: text.titleLarge),
+                      Text(PlayerRow.subtitle(p), style: text.bodySmall),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Edit name and phone',
+                  onPressed: () => showEditPlayerSheet(
+                    context,
+                    title: p.isOrganizer ? 'Edit your details' : 'Edit player',
+                    name: p.name,
+                    phone: p.phone,
+                    isMe: p.isOrganizer,
+                    save: (name, phone) =>
+                        cubit.edit(p.id, name: name, phone: phone),
+                  ),
+                  style: IconButton.styleFrom(
+                    fixedSize: const Size.square(AppSizes.minTouch),
+                  ),
+                  icon: const Icon(LucideIcons.pencil, size: 18),
+                ),
+              ],
+            ),
             const SizedBox(height: 20),
             Row(
               children: [
@@ -114,7 +140,12 @@ class _PlayerSheet extends StatelessWidget {
                 children: [
                   Icon(LucideIcons.phone, size: 18, color: c.inkMuted),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(p.phone!, style: text.bodyLarge)),
+                  Expanded(
+                    child: Text(
+                      PhoneNumber.display(p.phone!),
+                      style: text.bodyLarge,
+                    ),
+                  ),
                   OutlinedButton.icon(
                     onPressed: () => launcher.openWhatsApp(phone: p.phone!),
                     style: OutlinedButton.styleFrom(
@@ -168,15 +199,10 @@ class _AddPlayerSheetState extends State<_AddPlayerSheet> {
     super.dispose();
   }
 
-  String? get _nameError =>
-      _name.text.trim().isEmpty ? 'Enter their name' : null;
+  String? get _nameError => PlayerFields.nameError(_name.text);
 
-  String? get _phoneError {
-    if (_phoneTaken != null) return _phoneTaken;
-    final t = _phone.text.trim();
-    if (t.isEmpty) return null; // optional
-    return PhoneNumber.parse(t) == null ? 'Enter a valid phone number' : null;
-  }
+  String? get _phoneError =>
+      _phoneTaken ?? PlayerFields.phoneError(_phone.text);
 
   Future<void> _submit() async {
     if (_saving) return;
@@ -206,7 +232,7 @@ class _AddPlayerSheetState extends State<_AddPlayerSheet> {
         _saving = false;
         switch (f.kind) {
           case PlayersFailureKind.duplicatePhone:
-            _phoneTaken = 'Someone in your group already has this number';
+            _phoneTaken = PlayerFields.phoneTaken;
           case PlayersFailureKind.network:
             _error = "Couldn't add them. Check your connection.";
           case PlayersFailureKind.unknown:
@@ -241,23 +267,18 @@ class _AddPlayerSheetState extends State<_AddPlayerSheet> {
                 onChanged: (_) => setState(() {}),
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(kMaxPlayerName),
-                ],
+                inputFormatters: PlayerFields.nameFormatters,
               ),
               const SizedBox(height: AppSpacing.blockGap),
               LabeledTextField(
                 label: 'Phone number',
                 controller: _phone,
-                hint: '+91 98xxx xxxxx',
+                hint: PlayerFields.phoneHint,
                 helper: 'Optional. Links them when they use the join link.',
                 error: _showErrors ? _phoneError : null,
                 onChanged: (_) => setState(() => _phoneTaken = null),
                 keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9+ \-()]')),
-                  LengthLimitingTextInputFormatter(20),
-                ],
+                inputFormatters: PlayerFields.phoneFormatters,
               ),
               const SizedBox(height: AppSpacing.blockGap),
               PositionPicker(

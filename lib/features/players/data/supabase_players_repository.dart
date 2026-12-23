@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -15,6 +17,7 @@ class SupabasePlayersRepository implements PlayersRepository {
 
   final SupabaseClient _client;
   final DateTime Function() _now;
+  final _edited = StreamController<PlayerEdit>.broadcast();
 
   static const _select =
       'id, name, phone, preferred_position, user_id, '
@@ -96,6 +99,32 @@ class SupabasePlayersRepository implements PlayersRepository {
       rating: rating,
     );
   });
+
+  @override
+  Future<void> updatePlayer(
+    String playerId, {
+    required String name,
+    String? phone,
+  }) async {
+    final row = await _guard(
+      () => _client
+          .from('players')
+          .update({'name': name, 'phone': phone})
+          .eq('id', playerId)
+          .select('user_id')
+          .single(),
+    );
+    final me = _client.auth.currentUser?.id;
+    _edited.add((
+      id: playerId,
+      name: name,
+      phone: phone,
+      isMe: me != null && row['user_id'] == me,
+    ));
+  }
+
+  @override
+  Stream<PlayerEdit> get edited => _edited.stream;
 
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {

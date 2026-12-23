@@ -12,6 +12,7 @@ class GroupSettings extends Equatable {
     required this.name,
     required this.playerCount,
     this.defaults = const GroupDefaults(),
+    this.myPlayerId,
     this.myName,
     this.myPhone,
   });
@@ -22,23 +23,37 @@ class GroupSettings extends Equatable {
   final GroupDefaults defaults;
 
   /// The signed-in organizer's own player profile.
+  final String? myPlayerId;
   final String? myName;
 
   /// Normalized, e.g. "+919876543210".
   final String? myPhone;
 
-  GroupSettings copyWith({String? name, GroupDefaults? defaults}) =>
-      GroupSettings(
-        id: id,
-        name: name ?? this.name,
-        playerCount: playerCount,
-        defaults: defaults ?? this.defaults,
-        myName: myName,
-        myPhone: myPhone,
-      );
+  GroupSettings copyWith({
+    String? name,
+    GroupDefaults? defaults,
+    String? myName,
+    String? Function()? myPhone,
+  }) => GroupSettings(
+    id: id,
+    name: name ?? this.name,
+    playerCount: playerCount,
+    defaults: defaults ?? this.defaults,
+    myPlayerId: myPlayerId,
+    myName: myName ?? this.myName,
+    myPhone: myPhone != null ? myPhone() : this.myPhone,
+  );
 
   @override
-  List<Object?> get props => [id, name, playerCount, defaults, myName, myPhone];
+  List<Object?> get props => [
+    id,
+    name,
+    playerCount,
+    defaults,
+    myPlayerId,
+    myName,
+    myPhone,
+  ];
 }
 
 /// Null if [input] is a valid group name, otherwise the message to show.

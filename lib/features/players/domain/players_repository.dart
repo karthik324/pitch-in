@@ -3,6 +3,10 @@ import 'group_player.dart';
 import 'player_stats.dart';
 import 'results_ratings.dart';
 
+/// A saved name/phone change. [isMe] when it's the organizer's own profile
+/// (so the Group tab and the Games greeting update too).
+typedef PlayerEdit = ({String id, String name, String? phone, bool isMe});
+
 /// The organizer's players and their private ratings (Players.dc.html).
 abstract interface class PlayersRepository {
   Future<List<GroupPlayer>> fetchPlayers(String groupId);
@@ -28,6 +32,17 @@ abstract interface class PlayersRepository {
     Position? position,
     int? rating,
   });
+
+  /// Changes a player's name and phone ([phone] normalized or null). Fires
+  /// [edited] once saved. Throws [PlayersFailure].
+  Future<void> updatePlayer(
+    String playerId, {
+    required String name,
+    String? phone,
+  });
+
+  /// Every successful [updatePlayer], from any tab.
+  Stream<PlayerEdit> get edited;
 }
 
 enum PlayersFailureKind { network, duplicatePhone, unknown }

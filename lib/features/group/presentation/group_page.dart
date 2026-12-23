@@ -6,6 +6,7 @@ import '../../../core/widgets/legal_links.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../auth/presentation/session/session_cubit.dart';
+import '../../players/presentation/widgets/edit_player_sheet.dart';
 import 'group_copy.dart';
 import 'group_cubit.dart';
 import 'widgets/delete_account_dialog.dart';
@@ -153,6 +154,19 @@ class GroupPage extends StatelessWidget {
             name: s.myName ?? 'You',
             subtitle: GroupCopy.meLine(s.myPhone),
             onSignOut: () => _confirmSignOut(context),
+            onEdit: s.myPlayerId == null
+                ? null
+                : () => showEditPlayerSheet(
+                    context,
+                    title: 'Edit your details',
+                    name: s.myName ?? '',
+                    phone: s.myPhone,
+                    isMe: true,
+                    save: (name, phone) => context.read<GroupCubit>().editMe(
+                      name: name,
+                      phone: phone!,
+                    ),
+                  ),
           ),
           const SizedBox(height: AppSpacing.blockGap),
           const SectionTitle('About'),

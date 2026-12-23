@@ -13,7 +13,10 @@ import 'package:pitch_in/features/group/domain/group_settings.dart';
 import 'package:pitch_in/features/group/presentation/group_copy.dart';
 import 'package:pitch_in/features/group/presentation/group_cubit.dart';
 import 'package:pitch_in/features/group/presentation/group_page.dart';
+import 'package:pitch_in/features/players/domain/players_repository.dart';
 import 'package:pitch_in/features/players/presentation/players_cubit.dart';
+import 'package:pitch_in/features/players/presentation/widgets/edit_player_sheet.dart';
+import 'package:pitch_in/features/players/presentation/widgets/player_fields.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/players_fakes.dart';
@@ -31,6 +34,7 @@ GroupSettings settings({GroupDefaults defaults = machaxi}) => GroupSettings(
   name: 'Sunday Ballers',
   playerCount: 16,
   defaults: defaults,
+  myPlayerId: 'karthik',
   myName: 'Karthik',
   myPhone: '+919876543210',
 );
@@ -86,8 +90,9 @@ void main() {
             {'count': 18},
           ],
         },
-        {'name': 'Karthik', 'phone': '+919876543210'},
+        {'id': 'p1', 'name': 'Karthik', 'phone': '+919876543210'},
       );
+      expect(s.myPlayerId, 'p1');
       expect(s.name, 'Achappam');
       expect(s.playerCount, 18);
       expect(s.defaults.weekday, DateTime.saturday);
@@ -155,7 +160,7 @@ void main() {
 
   group('GroupCubit', () {
     test('loads the group settings', () async {
-      final cubit = GroupCubit(repoWith());
+      final cubit = GroupCubit(repoWith(), players: FakePlayersRepository());
       await cubit.load();
       expect(cubit.state.status, GroupStatus.ready);
       expect(cubit.state.settings, settings());
@@ -163,7 +168,7 @@ void main() {
 
     test('a failed first load shows the retry state', () async {
       final repo = repoWith()..settingsError = Exception('offline');
-      final cubit = GroupCubit(repo);
+      final cubit = GroupCubit(repo, players: FakePlayersRepository());
       await cubit.load();
       expect(cubit.state.status, GroupStatus.failed);
 
@@ -174,7 +179,7 @@ void main() {
 
     test('a failed refresh keeps the page and reports it', () async {
       final repo = repoWith();
-      final cubit = GroupCubit(repo);
+      final cubit = GroupCubit(repo, players: FakePlayersRepository());
       await cubit.load();
       repo.settingsError = Exception('offline');
       await cubit.refresh();
@@ -187,7 +192,7 @@ void main() {
       'rename trims and saves; unchanged or invalid names are skipped',
       () async {
         final repo = repoWith();
-        final cubit = GroupCubit(repo);
+        final cubit = GroupCubit(repo, players: FakePlayersRepository());
         await cubit.load();
         await cubit.rename('  Achappam ');
         expect(cubit.state.settings!.name, 'Achappam');
@@ -201,7 +206,7 @@ void main() {
 
     test('a failed rename puts the old name back', () async {
       final repo = repoWith()..saveFailure = const GroupFailure(network: true);
-      final cubit = GroupCubit(repo);
+      final cubit = GroupCubit(repo, players: FakePlayersRepository());
       await cubit.load();
       await cubit.rename('Achappam');
       expect(cubit.state.settings!.name, 'Sunday Ballers');
@@ -210,7 +215,7 @@ void main() {
 
     test('saving defaults; a failure rolls back', () async {
       final repo = repoWith();
-      final cubit = GroupCubit(repo);
+      final cubit = GroupCubit(repo, players: FakePlayersRepository());
       await cubit.load();
       const changed = GroupDefaults(turf: 'Turf 360', playersPerSide: 6);
       await cubit.saveDefaults(changed);
@@ -233,7 +238,7 @@ void main() {
     await players.load();
     expect(players.state.group!.name, 'Sunday Ballers');
 
-    final cubit = GroupCubit(groups);
+    final cubit = GroupCubit(groups, players: FakePlayersRepository());
     await cubit.load();
     await cubit.rename('Achappam');
     await Future<void>.delayed(Duration.zero);
@@ -241,15 +246,80 @@ void main() {
     await players.close();
   });
 
+  group('Editing your own details', () {
+    test('saves through the players repository and updates the card', () async {
+      final players = FakePlayersRepository([
+        gp('Karthik', phone: '+919876543210', organizer: true),
+      ]);
+      final cubit = GroupCubit(repoWith(), players: players);
+      await cubit.load();
+      await cubit.editMe(name: 'Karthik D', phone: '+919800000000');
+      await Future<void>.delayed(Duration.zero);
+      expect(players.edits.single.id, 'karthik');
+      expect(cubit.state.settings!.myName, 'Karthik D');
+      expect(cubit.state.settings!.myPhone, '+919800000000');
+      await cubit.close();
+    });
+
+    test('an edit made in the Players tab shows here too', () async {
+      final players = FakePlayersRepository([
+        gp('Karthik', phone: '+919876543210', organizer: true),
+        gp('Arjun'),
+      ]);
+      final cubit = GroupCubit(repoWith(), players: players);
+      await cubit.load();
+      final tab = PlayersCubit(groups: repoWith(), players: players);
+      await tab.load();
+
+      await tab.edit('arjun', name: 'Arjun M');
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.settings!.myName, 'Karthik'); // not me
+
+      await tab.edit('karthik', name: 'KD', phone: '+919876543210');
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.settings!.myName, 'KD');
+      expect(tab.state.player('karthik')!.name, 'KD');
+      expect(tab.state.player('arjun')!.name, 'Arjun M');
+      await tab.close();
+      await cubit.close();
+    });
+
+    test('a taken number is reported to the sheet', () async {
+      final players = FakePlayersRepository([
+        gp('Karthik', phone: '+919876543210', organizer: true),
+        gp('Arjun', phone: '+919811111111'),
+      ]);
+      final cubit = GroupCubit(repoWith(), players: players);
+      await cubit.load();
+      await expectLater(
+        cubit.editMe(name: 'Karthik', phone: '+919811111111'),
+        throwsA(
+          isA<PlayersFailure>().having(
+            (f) => f.kind,
+            'kind',
+            PlayersFailureKind.duplicatePhone,
+          ),
+        ),
+      );
+      expect(cubit.state.settings!.myPhone, '+919876543210');
+      await cubit.close();
+    });
+  });
+
   group('GroupPage', () {
     late FakeGroupRepository repo;
     late FakeLinkLauncher launcher;
+    late FakePlayersRepository players;
 
     Future<void> pump(WidgetTester tester, {GroupSettings? s}) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       repo = repoWith(s);
+      players = FakePlayersRepository([
+        gp('Karthik', phone: '+919876543210', organizer: true),
+        gp('Arjun', phone: '+919811111111'),
+      ]);
       final auth = FakeAuthRepository();
       launcher = FakeLinkLauncher();
       await tester.pumpWidget(
@@ -263,7 +333,7 @@ void main() {
                 organizer: FakeOrganizerRepository(hasGroupResult: true),
               ),
               child: BlocProvider(
-                create: (_) => GroupCubit(repo)..load(),
+                create: (_) => GroupCubit(repo, players: players)..load(),
                 child: const GroupPage(),
               ),
             ),
@@ -272,6 +342,45 @@ void main() {
       );
       await tester.pumpAndSettle();
     }
+
+    testWidgets('You → pencil edits your name and phone', (tester) async {
+      await pump(tester);
+      await tester.tap(find.byTooltip('Edit your name and phone'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit your details'), findsOneWidget);
+      final fields = find.byType(TextField);
+      expect(find.widgetWithText(TextField, 'Karthik'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '+91 98765 43210'), findsOneWidget);
+
+      // Your phone can't be blank, and can't be someone else's.
+      await tester.enterText(fields.at(1), '');
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      expect(find.text('Enter a phone number'), findsOneWidget);
+      await tester.enterText(fields.at(1), '98111 11111');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text(PlayerFields.phoneTaken), findsOneWidget);
+      // No join-link warning for yourself.
+      expect(find.text(EditPlayerSheet.phoneChangedNote), findsNothing);
+
+      await tester.enterText(fields.at(0), 'Karthik D');
+      await tester.enterText(fields.at(1), '98000 00000');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit your details'), findsNothing);
+      expect(find.text('Saved'), findsOneWidget);
+      expect(find.text('Karthik D'), findsOneWidget);
+      expect(find.text('Organizer · +91 98000 00000'), findsOneWidget);
+    });
+
+    testWidgets('no pencil without a player profile', (tester) async {
+      await pump(
+        tester,
+        s: GroupSettings(id: 'group-1', name: 'Sunday Ballers', playerCount: 0),
+      );
+      expect(find.byTooltip('Edit your name and phone'), findsNothing);
+    });
 
     testWidgets('shows the group, defaults, rules and you, like the mockup', (
       tester,
@@ -439,7 +548,8 @@ void main() {
         MaterialApp(
           theme: AppTheme.light(),
           home: BlocProvider(
-            create: (_) => GroupCubit(failing)..load(),
+            create: (_) =>
+                GroupCubit(failing, players: FakePlayersRepository())..load(),
             child: const GroupPage(),
           ),
         ),

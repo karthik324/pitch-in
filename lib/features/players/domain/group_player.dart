@@ -39,17 +39,21 @@ class GroupPlayer extends Equatable {
   final Set<String> playedGameIds;
   final bool isOrganizer;
 
-  GroupPlayer copyWith({int? Function()? rating, Position? position}) =>
-      GroupPlayer(
-        id: id,
-        name: name,
-        phone: phone,
-        position: position ?? this.position,
-        rating: rating != null ? rating() : this.rating,
-        gamesPlayed: gamesPlayed,
-        playedGameIds: playedGameIds,
-        isOrganizer: isOrganizer,
-      );
+  GroupPlayer copyWith({
+    int? Function()? rating,
+    Position? position,
+    String? name,
+    String? Function()? phone,
+  }) => GroupPlayer(
+    id: id,
+    name: name ?? this.name,
+    phone: phone != null ? phone() : this.phone,
+    position: position ?? this.position,
+    rating: rating != null ? rating() : this.rating,
+    gamesPlayed: gamesPlayed,
+    playedGameIds: playedGameIds,
+    isOrganizer: isOrganizer,
+  );
 
   @override
   List<Object?> get props => [
