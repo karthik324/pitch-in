@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Play Store feature graphic, 1024x500. Render with a headless Chrome
+     screenshot at --window-size=1024,500 (see docs/store/listing.md). -->
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("../../assets/fonts/SpaceGrotesk-Bold.ttf"); }
+@font-face { font-family: Inter; font-weight: 400; src: url("../../assets/fonts/Inter-Regular.ttf"); }
+@font-face { font-family: Inter; font-weight: 600; src: url("../../assets/fonts/Inter-SemiBold.ttf"); }
+html, body { margin: 0; }
+.fg { width: 1024px; height: 500px; background: #1D4ED8; color: #fff; position: relative; overflow: hidden; font-family: Inter, sans-serif; }
+.pitch { position: absolute; right: -150px; top: 40px; }
+.copy { position: absolute; left: 72px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 18px; }
+.mark { width: 96px; height: 96px; border-radius: 26px; background: #fff; display: flex; align-items: center; justify-content: center; }
+h1 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 84px; font-weight: 700; letter-spacing: -2.5px; line-height: 1; }
+p { margin: 0; font-size: 28px; line-height: 1.35; color: #DCE7FF; max-width: 520px; }
+.chips { display: flex; gap: 10px; margin-top: 6px; }
+.chip { font-size: 18px; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.16); }
+</style></head><body><div class="fg">
+  <svg class="pitch" width="520" height="420" viewBox="0 0 520 420" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4">
+    <rect x="2" y="2" width="600" height="416" rx="10"/>
+    <path d="M260 2v416"/>
+    <circle cx="260" cy="210" r="78"/>
+    <circle cx="260" cy="210" r="5" fill="rgba(255,255,255,0.12)"/>
+    <rect x="2" y="120" width="70" height="180"/>
+  </svg>
+  <div class="copy">
+    <div class="mark">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 7 4 3-1.5 5h-5L8 10z"/><path d="m12 7V2M16 10l5-1.5M14.5 15l3 4M9.5 15l-3 4M8 10 3 8.5"/></svg>
+    </div>
+    <h1>Pitch In</h1>
+    <p>Run your weekly game without the WhatsApp chaos.</p>
+    <div class="chips"><span class="chip">Who's in</span><span class="chip">Who's paid</span><span class="chip">Fair teams</span></div>
+  </div>
+</div></body></html>
