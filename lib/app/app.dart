@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -103,6 +104,13 @@ class _PitchInAppState extends State<PitchInApp> {
           theme: AppTheme.light(),
           themeMode: ThemeMode.light,
           routerConfig: _router,
+          // Dark status-bar icons on the app's light screens. Splash and
+          // sign-in (blue) set light icons inside this; without a default,
+          // their style stayed after leaving them.
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark,
+            child: child!,
+          ),
         ),
       ),
     );

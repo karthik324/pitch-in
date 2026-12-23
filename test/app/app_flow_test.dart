@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pitch_in/core/config/env.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -151,6 +152,23 @@ void main() {
   });
 
   group('Signed in', () {
+    testWidgets('status bar icons: light on sign-in, dark in the app', (
+      tester,
+    ) async {
+      SystemUiOverlayStyle? styleAtTop() => tester
+          .binding
+          .renderViews
+          .first
+          .debugLayer!
+          .find<SystemUiOverlayStyle>(const Offset(20, 5));
+      final auth = await pumpApp(tester);
+      expect(styleAtTop()?.statusBarIconBrightness, Brightness.light);
+      auth.emitUser('u1');
+      await tester.pumpAndSettle();
+      expect(find.byType(SignInPage), findsNothing);
+      expect(styleAtTop()?.statusBarIconBrightness, Brightness.dark);
+    });
+
     testWidgets('restored session skips sign-in', (tester) async {
       await pumpApp(tester, userId: 'u1');
       expect(find.byType(SignInPage), findsNothing);

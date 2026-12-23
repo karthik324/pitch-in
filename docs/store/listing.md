@@ -48,7 +48,7 @@ Copy-paste text for Play Console, plus the answers for the App content forms. As
 |---|---|---|
 | App icon | `icon-512.png` | 512×512 PNG; Play rounds the corners |
 | Feature graphic | `feature-graphic.png` | 1024×500, from `feature-graphic.html` |
-| Phone screenshots | `screenshots/*.png` | 2–8, portrait; demo data only (never real players' names or numbers) |
+| Phone screenshots | `screenshots/1-games.png` … `5-group.png` | 1080×1920, captioned; demo data only (never real players' names or numbers). Upload in this order |
 
 ## App content answers
 

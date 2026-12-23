@@ -108,3 +108,19 @@ firebase deploy --only hosting
 ## App icon
 
 Masters: `assets/icon/icon.svg` (full icon) and `assets/icon/foreground.svg` (Android adaptive foreground), rendered to the PNGs next to them. After changing them, run `python3 tool/make_icons.py` (needs Pillow). It writes the Android launcher icons, the web icons and favicon, and `docs/store/icon-512.png`.
+
+## Store screenshots
+
+Made from the real app running on demo data (made-up names and numbers), so no real player shows up in the listing:
+
+1. For each screen (`games`, `game`, `teams`, `players`, `group`), build `tool/screenshots/main.dart` with `--dart-define=SCREEN=<screen>`, install it on the emulator and capture it into `docs/store/screenshots/raw/<n>-<screen>.png`:
+   ```sh
+   flutter build apk --release --target-platform android-arm64 \
+     -t tool/screenshots/main.dart --dart-define=SCREEN=games
+   adb install -r build/app/outputs/flutter-apk/app-release.apk
+   adb exec-out screencap -p > docs/store/screenshots/raw/1-games.png
+   ```
+2. `python3 tool/screenshots/frame.py` adds the captions and writes the 1080×1920 images Play takes.
+
+The demo build replaces the real app on the emulator (same package), so reinstall the real one afterwards.
+
